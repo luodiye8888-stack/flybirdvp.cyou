@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>常见问题中心（FAQ）：订阅导入、Clash/小火箭配置与断流排障30问 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="全面汇总跨境网络加速30个核心高频问题解答，涵盖机场概念、套餐开通、Clash与Shadowrocket配置、连接失败修复、流媒体解锁与AI工具防风控方案。">
+  <meta name="keywords" content="机场常见问题,Clash常见问题,Shadowrocket排错,订阅导入失败,连接不上网修复,飞鸟vpn帮助中心">
+  <link rel="canonical" href="https://flybirdvp.cyou/faq.html">
+  <link rel="icon" href="./assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="./rss.xml">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. 机场是什么？它与传统单线路VPN有什么本质区别？", "acceptedAnswer": {"@type": "Answer", "text": "在跨境网络技术领域，「机场」是对采用多入口BGP中转、过境专线（如IPLC/IEPL/CN2 GIA）并支持统一订阅链接下发多地区节点的现代化代理服务的统称。传统VPN往往全盘接管网卡且协议特征明显易被限速，而现代机场配合Clash或Shadowrocket等客户端可实现毫秒级规则分流——国内网站直连较低开销，仅海外目标流量走加密高速专线。"}}, {"@type": "Question", "name": "2. 如何购买并开通飞鸟vpn的专线加速服务？", "acceptedAnswer": {"@type": "Answer", "text": "点击站内「立即使用」或「访问合作服务注册入口」按钮进入注册页面，使用常用邮箱创建账号后，在商店面板根据个人月均流量需求（轻度检索选入门套餐、4K流媒体与AI重度办公选标准或高级套餐）完成订阅开通，系统会在1秒内自动激活专属订阅链接。"}}, {"@type": "Question", "name": "3. 开通套餐后如何在电脑和手机上开始使用？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "4. 如何将订阅链接正确导入到代理客户端？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "5. 如何配置Clash实现国内外网站自动智能分流？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "6. 如何在iPhone上正确配置Shadowrocket（小火箭）？", "acceptedAnswer": {"@type": "Answer", "text": "仅在App Store商店内登录外区Apple ID下载正版Shadowrocket（切勿登录系统设置iCloud），点击右上角「+」号将类型选为Subscribe粘贴订阅链接，首页「全局路由」设为「配置」，连接测试方法改为CONNECT，开启顶部开关即可稳定运行。"}}, {"@type": "Question", "name": "7. 客户端显示已连接成功，但浏览器依然打不开任何海外网页怎么解决？", "acceptedAnswer": {"@type": "Answer", "text": "按以下四步快速定位：①校准设备系统时间（误差超过60秒会导致TLS/AEAD加密握手被拒）；②检查浏览器是否装有SwitchyOmega等旧代理扩展拦截了系统代理；③确认客户端未误选Direct直连模式；④刷新一次订阅并切换同分组下其他入口节点。"}}, {"@type": "Question", "name": "8. 感觉晚高峰看4K视频或下载大文件速度不够快，如何显著提升速度？", "acceptedAnswer": {"@type": "Answer", "text": "优先在客户端策略组中选用带有「IEPL」或「IPLC」标识的内网专线节点（避开公网晚高峰拥堵）；在Clash Meta内核中开启TCP并发（tcp-concurrent）；若浏览器开启了实验性QUIC协议被运营商对UDP限速，可关闭浏览器QUIC开关强制走高速TCP专线通道。"}}, {"@type": "Question", "name": "9. 什么是流量倍率（如1x倍率、0.5x倍率、2x倍率）？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "10. 一条订阅可以在几台设备上同时在线使用？", "acceptedAnswer": {"@type": "Answer", "text": "个人常规套餐支持手机、平板与笔记本电脑等多台自用终端同时导入并保持在线；如果是跨境电商团队或多人工作室高并发场景，推荐选用设备上限与带宽配额更高的高级套餐或企业套餐，切勿将个人订阅公开分享到互联网导致触发自动风控封禁。"}}, {"@type": "Question", "name": "11. 访问ChatGPT、Claude或Cursor等AI工具为什么偶尔遇到403或频繁人机验证？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "12. 如何解锁Netflix非自制剧与Disney+完整片库？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "13. 什么是系统代理（System Proxy）与TUN虚拟网卡模式？何时需要开TUN？", "acceptedAnswer": {"@type": "Answer", "text": "系统代理仅向遵守操作系统HTTP/SOCKS代理规范的应用（如主流网页浏览器）下发端口指令，轻量低耗；而TUN模式则在底层创建一张虚拟三层网卡接管全机所有TCP与UDP流量，适合命令行终端、Git、Docker、UWP应用及外服联机游戏。"}}, {"@type": "Question", "name": "14. 什么是Fake-IP模式？它为什么能防止DNS污染并加快网页打开速度？", "acceptedAnswer": {"@type": "Answer", "text": "在传统解析流程中，本地ISP常对海外域名返回虚假IP造成污染。开启Fake-IP后，客户端会在0.1毫秒内立即向浏览器返回一个198.18.0.x虚拟内网地址省去本地等待，同时将真实域名直接通过加密专线交由远端节点完成干净解析与连接，既防污染又省去一次DNS往返延迟。"}}, {"@type": "Question", "name": "15. 遇到订阅更新失败（Network Error / SSL Error）该如何处理？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "16. IPLC和IEPL专线节点与普通BGP公网中转节点有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "普通BGP中转虽然优化了国内入口，但过境段仍需经过公共国际互联网出口，遇晚高峰或海缆波动易产生丢包；IPLC与IEPL则依托运营商点对点内网物理/以太网专线过境，完全绕开公网拥堵点，延迟恒定如局域网般顺滑。"}}, {"@type": "Question", "name": "17. 开启代理后国内网银、政务网站或微信电脑版变慢怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "请立即检查客户端是否误开了「全局模式（Global）」。将其切换回「规则分流（Rule / 绕过大陆）」模式，国内所有政务、金融及主流CDN域名都会100%走本地宽带直连，不会经过代理节点。"}}, {"@type": "Question", "name": "18. 为什么电脑关机重启后，没打开代理客户端时所有网页包括百度都打不开了？", "acceptedAnswer": {"@type": "Answer", "text": "这是非正常强制关机导致Windows系统注册表中的「手动代理服务器（127.0.0.1:端口）」未能自动清理复位。只需重新打开一次代理客户端再正常退出，或进入Windows「设置 -> 网络和Internet -> 代理」关闭使用代理服务器开关即可瞬间恢复。"}}, {"@type": "Question", "name": "19. 如何在局域网内把电脑上的专线共享给PS5、Switch或Apple TV使用？", "acceptedAnswer": {"@type": "Answer", "text": "在电脑端Clash或V2rayN中打开「允许局域网连接（Allow LAN）」并确认Windows防火墙放行对应端口（如7897），查看电脑本机内网IP（如192.168.1.100），然后在游戏机或电视的网络设置中手动填入HTTP代理服务器IP与端口即可高速联机下载。"}}, {"@type": "Question", "name": "20. Trojan、VMess与VLESS-Reality这几种协议在实际体验上有何差异？", "acceptedAnswer": {"@type": "Answer", "text": "三者均为安全性极高的现代加密传输协议：Trojan将流量完美伪装成标准HTTPS网站交互，CPU开销极低且移动漫游重连极快；VMess兼容性极广；Reality则借用权威大站TLS 1.3握手特征消除了服务端证书指纹，抗封锁探测能力处于前沿水平。"}}, {"@type": "Question", "name": "21. 手机从家里Wi-Fi走到室外5G网络时为什么偶尔卡顿几秒？", "acceptedAnswer": {"@type": "Answer", "text": "网络接口IP切换会导致原先基于Wi-Fi建立的TCP长连接失效。建议在客户端设置中开启「网络变化自动重置连接」或「按需连接」，客户端便会在感知到切换5G的瞬间主动断开陈旧套接字并秒级建立新连接。"}}, {"@type": "Question", "name": "22. 如何通过本站的「在线网络检测」页面判断问题出在本地还是节点？", "acceptedAnswer": {"@type": "Answer", "text": "打开本站顶部的网络检测工具点击一键诊断：若「设备配置」或「基础TCP」异常，说明本地Wi-Fi、时间同步或防火墙有问题；若本地正常但「跨境访问」与「公共DoH」受阻，说明当前处于受限网络且代理开关尚未生效，需检查客户端系统代理与TUN状态。"}}, {"@type": "Question", "name": "23. 使用跨境加速时为什么要建议关闭或谨慎对待本地IPv6？", "acceptedAnswer": {"@type": "Answer", "text": "国内三大运营商已广泛下发家庭宽带IPv6地址，但部分老旧客户端配置仅接管了IPv4流量。当访问支持双栈的海外网站时，浏览器可能优先通过未受保护的本地IPv6直连出去，导致连接超时或真实地区暴露。在客户端关闭IPv6路由可彻底消除该旁路隐患。"}}, {"@type": "Question", "name": "24. 什么是WebRTC泄漏？普通用户需要担心吗？", "acceptedAnswer": {"@type": "Answer", "text": "WebRTC是浏览器用于实时音视频通信的底层接口，默认可能通过STUN协议探测出设备网卡IP。如果你已开启客户端的TUN虚拟网卡透明接管，或安装了浏览器WebRTC隐私保护扩展，即可有效防止真实公网地址外泄。"}}, {"@type": "Question", "name": "25. Git命令行拉取GitHub代码依然很慢，明明已经开了系统代理怎么回事？", "acceptedAnswer": {"@type": "Answer", "text": "Git与终端SSH默认不一定读取图形界面的系统代理环境变量。最省事的办法是直接打开客户端的「TUN虚拟网卡模式」，或者为Git执行 git config --global http.proxy http://127.0.0.1:7897 显式指定本地混合代理端口。"}}, {"@type": "Question", "name": "26. 套餐流量如果当月提前用完了可以重置或升级套餐吗？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "27. 如果自己的订阅链接不慎泄露导致流量异常消耗怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "请立即登录合作服务注册入口，在个人安全设置或订阅管理栏点击「重置订阅链接 / 更换UUID凭据」。重置后旧订阅URL将立刻全网作废，随后复制新生成的订阅链接重新导入你自己的手机和电脑客户端即可确保安全。"}}, {"@type": "Question", "name": "28. 软路由（如OpenWrt上的OpenClash或Passwall）可以使用飞鸟vpn吗？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "29. 为什么测速面板显示节点延迟只有30ms，打开某个冷门欧洲小网站还是慢？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "30. 遇到自己排查不了的客户端疑难杂症如何联系技术支持？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./recommend.html">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html" class="active">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs"><li><a href="./index.html">首页</a></li><li>常见问题中心</li></ul>
+    <h1 class="page-title">常见问题与自助排障问答库（30问详解）</h1>
+    <p class="section-desc" style="max-width:760px;margin-top:0.5rem;">涵盖基础概念认知、全平台客户端订阅配置、网络异常急救、流媒体与AI工具专项调优。支持在下方搜索框输入关键词（如：TUN、超时、奈飞、ChatGPT、小火箭）即时筛选答案。</p>
+  </div>
+</section>
+<main id="main-content" class="container-narrow" style="padding:2.5rem 1.25rem 4rem;">
+  <div class="faq-search-wrap" style="max-width:100%;">
+    <input type="search" class="search-input" data-faq-search placeholder="输入关键词快速检索问题，例如：订阅更新失败 / TUN模式 / Netflix / 系统时间...">
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+          <button class="faq-question" type="button">1. 机场是什么？它与传统单线路VPN有什么本质区别？</button>
+          <div class="faq-answer"><p>在跨境网络技术领域，「机场」是对采用多入口BGP中转、过境专线（如IPLC/IEPL/CN2 GIA）并支持统一订阅链接下发多地区节点的现代化代理服务的统称。传统VPN往往全盘接管网卡且协议特征明显易被限速，而现代机场配合Clash或Shadowrocket等客户端可实现毫秒级规则分流——国内网站直连较低开销，仅海外目标流量走加密高速专线。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">2. 如何购买并开通飞鸟vpn的专线加速服务？</button>
+          <div class="faq-answer"><p>点击站内「立即使用」或「访问合作服务注册入口」按钮进入注册页面，使用常用邮箱创建账号后，在商店面板根据个人月均流量需求（轻度检索选入门套餐、4K流媒体与AI重度办公选标准或高级套餐）完成订阅开通，系统会在1秒内自动激活专属订阅链接。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">3. 开通套餐后如何在电脑和手机上开始使用？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">4. 如何将订阅链接正确导入到代理客户端？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">5. 如何配置Clash实现国内外网站自动智能分流？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">6. 如何在iPhone上正确配置Shadowrocket（小火箭）？</button>
+          <div class="faq-answer"><p>仅在App Store商店内登录外区Apple ID下载正版Shadowrocket（切勿登录系统设置iCloud），点击右上角「+」号将类型选为Subscribe粘贴订阅链接，首页「全局路由」设为「配置」，连接测试方法改为CONNECT，开启顶部开关即可稳定运行。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">7. 客户端显示已连接成功，但浏览器依然打不开任何海外网页怎么解决？</button>
+          <div class="faq-answer"><p>按以下四步快速定位：①校准设备系统时间（误差超过60秒会导致TLS/AEAD加密握手被拒）；②检查浏览器是否装有SwitchyOmega等旧代理扩展拦截了系统代理；③确认客户端未误选Direct直连模式；④刷新一次订阅并切换同分组下其他入口节点。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">8. 感觉晚高峰看4K视频或下载大文件速度不够快，如何显著提升速度？</button>
+          <div class="faq-answer"><p>优先在客户端策略组中选用带有「IEPL」或「IPLC」标识的内网专线节点（避开公网晚高峰拥堵）；在Clash Meta内核中开启TCP并发（tcp-concurrent）；若浏览器开启了实验性QUIC协议被运营商对UDP限速，可关闭浏览器QUIC开关强制走高速TCP专线通道。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">9. 什么是流量倍率（如1x倍率、0.5x倍率、2x倍率）？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">10. 一条订阅可以在几台设备上同时在线使用？</button>
+          <div class="faq-answer"><p>个人常规套餐支持手机、平板与笔记本电脑等多台自用终端同时导入并保持在线；如果是跨境电商团队或多人工作室高并发场景，推荐选用设备上限与带宽配额更高的高级套餐或企业套餐，切勿将个人订阅公开分享到互联网导致触发自动风控封禁。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">11. 访问ChatGPT、Claude或Cursor等AI工具为什么偶尔遇到403或频繁人机验证？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">12. 如何解锁Netflix非自制剧与Disney+完整片库？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">13. 什么是系统代理（System Proxy）与TUN虚拟网卡模式？何时需要开TUN？</button>
+          <div class="faq-answer"><p>系统代理仅向遵守操作系统HTTP/SOCKS代理规范的应用（如主流网页浏览器）下发端口指令，轻量低耗；而TUN模式则在底层创建一张虚拟三层网卡接管全机所有TCP与UDP流量，适合命令行终端、Git、Docker、UWP应用及外服联机游戏。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">14. 什么是Fake-IP模式？它为什么能防止DNS污染并加快网页打开速度？</button>
+          <div class="faq-answer"><p>在传统解析流程中，本地ISP常对海外域名返回虚假IP造成污染。开启Fake-IP后，客户端会在0.1毫秒内立即向浏览器返回一个198.18.0.x虚拟内网地址省去本地等待，同时将真实域名直接通过加密专线交由远端节点完成干净解析与连接，既防污染又省去一次DNS往返延迟。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">15. 遇到订阅更新失败（Network Error / SSL Error）该如何处理？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">16. IPLC和IEPL专线节点与普通BGP公网中转节点有什么区别？</button>
+          <div class="faq-answer"><p>普通BGP中转虽然优化了国内入口，但过境段仍需经过公共国际互联网出口，遇晚高峰或海缆波动易产生丢包；IPLC与IEPL则依托运营商点对点内网物理/以太网专线过境，完全绕开公网拥堵点，延迟恒定如局域网般顺滑。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">17. 开启代理后国内网银、政务网站或微信电脑版变慢怎么办？</button>
+          <div class="faq-answer"><p>请立即检查客户端是否误开了「全局模式（Global）」。将其切换回「规则分流（Rule / 绕过大陆）」模式，国内所有政务、金融及主流CDN域名都会100%走本地宽带直连，不会经过代理节点。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">18. 为什么电脑关机重启后，没打开代理客户端时所有网页包括百度都打不开了？</button>
+          <div class="faq-answer"><p>这是非正常强制关机导致Windows系统注册表中的「手动代理服务器（127.0.0.1:端口）」未能自动清理复位。只需重新打开一次代理客户端再正常退出，或进入Windows「设置 -&gt; 网络和Internet -&gt; 代理」关闭使用代理服务器开关即可瞬间恢复。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">19. 如何在局域网内把电脑上的专线共享给PS5、Switch或Apple TV使用？</button>
+          <div class="faq-answer"><p>在电脑端Clash或V2rayN中打开「允许局域网连接（Allow LAN）」并确认Windows防火墙放行对应端口（如7897），查看电脑本机内网IP（如192.168.1.100），然后在游戏机或电视的网络设置中手动填入HTTP代理服务器IP与端口即可高速联机下载。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">20. Trojan、VMess与VLESS-Reality这几种协议在实际体验上有何差异？</button>
+          <div class="faq-answer"><p>三者均为安全性极高的现代加密传输协议：Trojan将流量完美伪装成标准HTTPS网站交互，CPU开销极低且移动漫游重连极快；VMess兼容性极广；Reality则借用权威大站TLS 1.3握手特征消除了服务端证书指纹，抗封锁探测能力处于前沿水平。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">21. 手机从家里Wi-Fi走到室外5G网络时为什么偶尔卡顿几秒？</button>
+          <div class="faq-answer"><p>网络接口IP切换会导致原先基于Wi-Fi建立的TCP长连接失效。建议在客户端设置中开启「网络变化自动重置连接」或「按需连接」，客户端便会在感知到切换5G的瞬间主动断开陈旧套接字并秒级建立新连接。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">22. 如何通过本站的「在线网络检测」页面判断问题出在本地还是节点？</button>
+          <div class="faq-answer"><p>打开本站顶部的网络检测工具点击一键诊断：若「设备配置」或「基础TCP」异常，说明本地Wi-Fi、时间同步或防火墙有问题；若本地正常但「跨境访问」与「公共DoH」受阻，说明当前处于受限网络且代理开关尚未生效，需检查客户端系统代理与TUN状态。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">23. 使用跨境加速时为什么要建议关闭或谨慎对待本地IPv6？</button>
+          <div class="faq-answer"><p>国内三大运营商已广泛下发家庭宽带IPv6地址，但部分老旧客户端配置仅接管了IPv4流量。当访问支持双栈的海外网站时，浏览器可能优先通过未受保护的本地IPv6直连出去，导致连接超时或真实地区暴露。在客户端关闭IPv6路由可彻底消除该旁路隐患。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">24. 什么是WebRTC泄漏？普通用户需要担心吗？</button>
+          <div class="faq-answer"><p>WebRTC是浏览器用于实时音视频通信的底层接口，默认可能通过STUN协议探测出设备网卡IP。如果你已开启客户端的TUN虚拟网卡透明接管，或安装了浏览器WebRTC隐私保护扩展，即可有效防止真实公网地址外泄。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">25. Git命令行拉取GitHub代码依然很慢，明明已经开了系统代理怎么回事？</button>
+          <div class="faq-answer"><p>Git与终端SSH默认不一定读取图形界面的系统代理环境变量。最省事的办法是直接打开客户端的「TUN虚拟网卡模式」，或者为Git执行 git config --global http.proxy http://127.0.0.1:7897 显式指定本地混合代理端口。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">26. 套餐流量如果当月提前用完了可以重置或升级套餐吗？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">27. 如果自己的订阅链接不慎泄露导致流量异常消耗怎么办？</button>
+          <div class="faq-answer"><p>请立即登录合作服务注册入口，在个人安全设置或订阅管理栏点击「重置订阅链接 / 更换UUID凭据」。重置后旧订阅URL将立刻全网作废，随后复制新生成的订阅链接重新导入你自己的手机和电脑客户端即可确保安全。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">28. 软路由（如OpenWrt上的OpenClash或Passwall）可以使用飞鸟vpn吗？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">29. 为什么测速面板显示节点延迟只有30ms，打开某个冷门欧洲小网站还是慢？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">30. 遇到自己排查不了的客户端疑难杂症如何联系技术支持？</button>
+          <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+        </div>
+  </div>
+  <div class="card" style="margin-top:2.5rem;">
+    <h2 class="card-title">仍未找到你遇到的特殊网络情况？</h2>
+    <p class="card-body">你可以先前往 <a href="./network-test.html">在线六维网络检测</a> 测试本地DNS、TCP与UDP真实状态，或浏览 <a href="./downloads/index.html">客户端下载中心</a> 核对各平台图文配置步骤，亦可登录飞鸟vpn控制台获取一对一工单支持。</p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+      <a href="./network-test.html" class="btn btn-secondary btn-sm">运行在线网络诊断</a>
+      <a href="./articles/index.html" class="btn btn-outline btn-sm">阅读深度排障文章</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">前往飞鸟vpn控制台</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

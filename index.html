@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机场推荐与梯子选择指南｜Clash、小火箭教程 - 飞鸟VPN</title>
+  <meta name="description" content="飞鸟VPN整理机场推荐与梯子选择方法，提供Clash、Shadowrocket小火箭、v2rayN与sing-box教程、客户端下载导航及连接故障排查。65GB套餐年付99元，优选套餐新人八折20元。">
+  <meta name="keywords" content="机场推荐,梯子推荐,便宜机场,Clash教程,小火箭教程,Shadowrocket教程,网络加速,飞鸟VPN">
+  <link rel="canonical" href="https://flybirdvp.cyou/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟网络技术文库">
+  <meta property="og:title" content="机场推荐与梯子选择指南｜Clash、小火箭教程 - 飞鸟VPN">
+  <meta property="og:description" content="飞鸟VPN整理机场推荐与梯子选择方法，提供Clash、Shadowrocket小火箭、v2rayN与sing-box教程、客户端下载导航及连接故障排查。65GB套餐年付99元，优选套餐新人八折20元。">
+  <meta property="og:url" content="https://flybirdvp.cyou/">
+  <link rel="icon" type="image/png" href="./assets/img/favicon.png?v=20261204-blue-logo">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "飞鸟vpn · 飞鸟网络技术文库", "url": "https://flybirdvp.cyou/", "logo": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo", "description": "专注于跨境网络传输原理、BGP与IPLC/IEPL专线架构科普以及Clash、Shadowrocket、V2ray、Sing-box多平台客户端配置实操的中文技术文档中心。"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "飞鸟VPN机场推荐与网络知识库", "url": "https://flybirdvp.cyou/", "inLanguage": "zh-CN", "description": "飞鸟VPN整理机场推荐与梯子选择方法，提供Clash、Shadowrocket小火箭、v2rayN与sing-box教程、客户端下载导航及连接故障排查。65GB套餐年付99元，优选套餐新人八折20元。"}</script>
+
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. 机场是什么？它与传统单节点VPN在底层架构上有何本质区别？", "acceptedAnswer": {"@type": "Answer", "text": "在跨境网络工程语境中，“机场”是指采用多地域分布式服务器集群、BGP国内高可用中转入口以及IPLC/IEPL内网过境专线构建的加密代理订阅网络。传统VPN通常采用单点公网直连与全局接管路由，一旦国际出口拥塞或单一IP受阻便全线断联；而现代机场通过统一订阅接口（Subscription URL）下发数十个港、日、新、美、欧节点及精细化GeoIP/GeoSite分流规则，使国内流量毫秒级直连、跨境流量经由物理隔离专线低延迟转发。"}}, {"@type": "Question", "name": "2. 如何购买并获取飞鸟vpn的专属加密订阅地址？", "acceptedAnswer": {"@type": "Answer", "text": "点击页面顶部的“立即使用”或价格方案区的控制台入口即可访问合作服务面板。使用常用邮箱完成账号注册后，根据日常流量规模（轻度网页检索、4K流媒体或高频AI研发）选购月付、季付或年付套餐。订单即时激活后，进入控制台首页“一键订阅”模块，即可复制适配Clash Mihomo、Shadowrocket或Sing-box的HTTPS加密订阅链接。"}}, {"@type": "Question", "name": "3. 新手初次拿到订阅链接后如何使用？标准三步闭环是什么？", "acceptedAnswer": {"@type": "Answer", "text": "标准启用流程仅需三步：第一，前往本站“客户端下载”栏目，根据您的操作系统（Windows、macOS、Android或iOS）安装对应开源图形客户端；第二，复制控制台专属订阅URL并粘贴至客户端的“配置/订阅（Profiles）”栏执行拉取更新；第三，将出站模式设为“规则（Rule）”模式，开启“系统代理”或“TUN虚拟网卡”，即可实现国内外智能无感分流。"}}, {"@type": "Question", "name": "4. 如何导入订阅？一键拉取与手动URL导入哪种方式更稳妥？", "acceptedAnswer": {"@type": "Answer", "text": "桌面端与移动端均支持“URL Schema一键唤起导入”与“复制HTTPS链接手动粘贴”两种方式。在工程实践中，更推荐复制完整HTTPS订阅链接手动粘贴至客户端订阅管理栏，并设置每12至24小时自动静默更新。手动导入能够避免浏览器拦截自定义协议弹窗，同时方便核对User-Agent请求头，确保服务端下发包含完整Hysteria2或Reality参数的配置模板。"}}, {"@type": "Question", "name": "5. 如何配置Clash（及Mihomo内核客户端）以兼顾高速与防DNS泄漏？", "acceptedAnswer": {"@type": "Answer", "text": "在Clash Verge Rev或Mihomo Party中导入订阅后，建议执行四项关键设置：其一，确认内核切换为支持现代协议的Mihomo核心；其二，顶部代理模式选择Rule（规则分流），切勿长期停留在Global全局模式以免拖慢国内网银与视频访问；其三，在DNS配置中启用Fake-IP增强模式并配置加密DoH上游；其四，若需代理终端Git或UWP应用，开启TUN模式并将堆栈设为Mixed。"}}, {"@type": "Question", "name": "6. 如何配置Shadowrocket（小火箭）实现iOS端低功耗按需自动连接？", "acceptedAnswer": {"@type": "Answer", "text": "在iOS设备上打开Shadowrocket，点击右上角加号选择“类型：Subscribe”，粘贴订阅链接保存后，务必将首页底部的“全局路由”设为“配置（Config）”。随后进入“设置 -> 代理 -> DNS”确认未填写被污染的明文公网DNS，并在“按需连接（On Demand）”中添加自动睡眠唤醒重连规则，即可避免锁屏后台断联并显著降低基带耗电。"}}, {"@type": "Question", "name": "7. 如何解决连接失败、节点全部显示Timeout超时的常见故障？", "acceptedAnswer": {"@type": "Answer", "text": "遇到节点批量Timeout时请按以下黄金顺序排查：首先，检查设备系统时间与标准NTP时钟误差是否超过30秒（TLS证书校验与VMess认证对时间极其敏感）；其次，关闭其他残留的代理软件或浏览器插件，排查7890/7897本地端口冲突；再次，在客户端内点击“更新订阅”获取最新BGP入口域名；最后，可使用本站“网络连通性检测”工具判断是否为校园网UDP/SNI封锁。"}}, {"@type": "Question", "name": "8. 如何提升速度？千兆宽带跑不满带宽时应调整哪些参数？", "acceptedAnswer": {"@type": "Answer", "text": "若本地带宽充足但跨境测速受限，可从四方面调优：第一，优先选择标注有IPLC或IEPL的近距离大带宽节点（如香港、日本、新加坡），避开高延迟跨洲绕行链路；第二，在客户端TUN设置中将MTU调整为1400至1460区间，消除加密封装导致的IP分片重传；第三，尝试在浏览器中临时关闭实验性QUIC协议以规避运营商对UDP大流量的QoS限速；第四，启用URL-Test策略组自动锁定最低RTT节点。"}}, {"@type": "Question", "name": "9. 什么是BGP多线中转入口？为什么它决定了跨网访问的第一跳延迟？", "acceptedAnswer": {"@type": "Answer", "text": "国内电信、联通、移动及教育网之间存在明显的跨运营商互联互通瓶颈。BGP（边界网关协议）多线机房通过同时宣告多条运营商骨干自治域路由，让无论使用哪家宽带的用户都能以同网最短物理路径接入国内中转服务器，彻底消除跨网绕行丢包，为后续进入跨境专线奠定个位数毫秒级的首跳基础。"}}, {"@type": "Question", "name": "10. IPLC内网专线与IEPL以太网专线在实际体验中有什么差异？", "acceptedAnswer": {"@type": "Answer", "text": "两者均属于物理隔离的跨境点对点点专线，完全不过公网国际出口防火墙，因此晚高峰均不会出现拥堵波动。区别在于协议层级：IPLC工作在传输层/网络层专线通道，兼容性极广；而IEPL工作在OSI数据链路层（二层以太网帧透传），省去了中间路由器的三层包头拆封开销，端到端抖动（Jitter）更低，尤其契合高频API调用、实时语音及竞技联机场景。"}}, {"@type": "Question", "name": "11. 系统代理（System Proxy）与TUN虚拟网卡模式应当如何按场景取舍？", "acceptedAnswer": {"@type": "Answer", "text": "系统代理仅修改操作系统的HTTP/SOCKS环境变量，轻量省电且无需管理员权限，适合90%的日常网页浏览与常规办公软件；但命令行终端（PowerShell、Bash）、Docker守护进程、部分桌面IDE及游戏客户端默认忽略系统环境变量。此时开启TUN虚拟网卡模式可在网络层（L3）无感接管本机全部TCP与UDP流量，实现真正的零遗漏透明分流。"}}, {"@type": "Question", "name": "12. 什么是Fake-IP机制？为什么它比传统Redir-Host模式响应更快？", "acceptedAnswer": {"@type": "Answer", "text": "在Redir-Host模式下，客户端必须先等待远端DNS返回真实IP地址后才能决策路由并发起连接，平白增加了一次跨境DNS查询往返耗时。Fake-IP模式则在应用发起域名查询瞬间立即返回一个保留网段虚拟地址（如198.18.0.1/16），让浏览器零等待发出携带域名信息的TCP请求，代理内核随后将域名直接交由远端节点并发解析与连接，既彻底杜绝本地DNS污染，又削减了握手RTT。"}}, {"@type": "Question", "name": "13. 访问ChatGPT、Claude或使用Cursor编程时频繁遭遇403拦截该如何处理？", "acceptedAnswer": {"@type": "Answer", "text": "大模型服务商不仅校验出口IP所属国家，还会综合评估IP段的ASN信誉度、请求头地区一致性以及会话期间IP是否频繁跳变。建议在Clash或Sing-box中建立独立的“AI专属静态选择组（select）”，手动固定一个美国、日本或新加坡的原生纯净节点，切勿将AI域名放入短周期自动切换的URL-Test组中，以免对话中途出口IP变更触发风控。"}}, {"@type": "Question", "name": "14. 观看Netflix与Disney+时提示所在地区不可用或仅能看自制剧怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "流媒体平台会将机房广播IP识别为代理流量并仅放行自制剧（Originals）。解决方法是：第一，在策略组中为Netflix、Disney+指定带有原生住宅/ISP属性或内置DNS动态解锁能力的专用节点；第二，确保客户端开启了域名嗅探（Sniffing）与防WebRTC泄漏，清除浏览器对应站点的Cookie与地理位置缓存后重新打开即可正常加载完整片库。"}}, {"@type": "Question", "name": "15. 流量倍率（如0.5x、1x、2x）代表什么含义？日常如何合理规划配额？", "acceptedAnswer": {"@type": "Answer", "text": "流量倍率是机场根据底层线路硬件采购成本设定的计量系数：例如连接1x标准IEPL节点下载1GB文件扣除1GB套餐配额；连接0.5x闲时大带宽下载节点下载1GB仅扣除0.5GB；而连接高成本稀缺原生家宽节点可能按1.5x或2x计费。日常可将软件大体积更新与网盘同步指向低倍率高吞吐节点，把主力1x专线留给交互式业务。"}}, {"@type": "Question", "name": "16. 订阅链接泄露会带来什么风险？如何在控制台执行安全重置？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "17. 为什么开启代理后国内视频网站变慢或企业内网OA系统无法打开？", "acceptedAnswer": {"@type": "Answer", "text": "这通常源于两个原因：一是误将客户端设为了Global（全局代理）模式，导致访问国内服务器被迫绕行境外再回国；二是启用了TUN接管但未将公司内网私有网段（如10.0.0.0/8、172.16.0.0/12）加入路由排除列表（route-exclude-address）。切回Rule规则模式并补充内网直连规则（DOMAIN-SUFFIX或IP-CIDR,DIRECT）即可立即恢复。"}}, {"@type": "Question", "name": "18. Windows系统启动TUN模式时提示虚拟网卡创建失败或缺少权限如何修复？", "acceptedAnswer": {"@type": "Answer", "text": "Windows平台下Mihomo或Sing-box创建Wintun虚拟网卡需要系统管理员令牌及正常的Windows基础过滤引擎（BFE）服务。请在客户端设置中开启“服务模式（Service Mode）”安装守护进程，或右键以管理员身份运行程序；若曾安装过旧版WireGuard或第三方网银安全驱动导致网卡驱动冲突，可在设备管理器卸载残留虚拟适配器后重启客户端自动重建。"}}, {"@type": "Question", "name": "19. macOS系统更新后Safari能上网但Chrome或终端无法联网是什么原因？", "acceptedAnswer": {"@type": "Answer", "text": "macOS升级系统版本时偶尔会重置网络扩展（Network Extension）授权或残留失效的系统SOCKS代理指向。请前往“系统设置 -> 网络 -> 代理”检查是否存在已退出软件遗留的127.0.0.1死端口映射，将其全部关闭后，重新在Clash Verge Rev或Sing-box图形端开启系统代理或重新授予TUN系统网络扩展权限即可解决。"}}, {"@type": "Question", "name": "20. Android手机锁屏几分钟后代理自动断开，如何设置后台持久化运行？", "acceptedAnswer": {"@type": "Answer", "text": "国产定制Android系统（如HyperOS、ColorOS、OriginOS）默认带有激进的后台墓碑省电机制，会在熄屏后强行回收VPN服务进程。请进入系统“应用设置 -> 电量管理”，将Clash Meta for Android或Sing-box设为“无限制/允许完全后台行为”，同时在多任务视图给应用卡片加锁，并在系统VPN设置中开启“始终开启的VPN”。"}}, {"@type": "Question", "name": "21. iOS国区App Store搜索不到Shadowrocket或Sing-box客户端该如何解决？", "acceptedAnswer": {"@type": "Answer", "text": "由于苹果应用商店的区域合规分发机制，跨境网络调试类工具仅在美区、港区、日区等非中国大陆区域的App Store上架。切勿在系统“设置”顶部的iCloud主账号处直接登录陌生共享账号（极易导致设备锁死），正确做法是仅打开桌面上的App Store应用，退出商店商店媒体账户并登录本人注册的海外Apple ID完成下载，下载后切回原账号即可正常更新使用。"}}, {"@type": "Question", "name": "22. Trojan、VLESS-Reality与Hysteria2三种主流协议分别适合什么网络环境？", "acceptedAnswer": {"@type": "Answer", "text": "Trojan将加密载荷完全封装在标准TLS 1.3 HTTPS流量之后，CPU开销极低且与常规网页访问无异，是最稳健的全场景主力协议；VLESS-Reality通过借用权威大厂站点的真实TLS证书指纹消除了服务端自签证书特征，极擅长穿透严苛的校园网与企业防火墙；Hysteria2基于改进型QUIC（UDP）构建并内置BBR级暴力拥塞算法，在高丢包跨洋弱网中吞吐爆发力最强。"}}, {"@type": "Question", "name": "23. 如何在局域网内将电脑的代理连接共享给PS5、Switch或Apple TV使用？", "acceptedAnswer": {"@type": "Answer", "text": "在桌面端Clash或Sing-box配置中开启“允许局域网连接（Allow LAN）”，确认监听地址为0.0.0.0且本机防火墙放行了混合代理端口（如7890），并查看电脑的内网固定IP（如192.168.1.50）。随后在PS5、Switch或电视盒子的Wi-Fi高级设置中手动填写HTTP代理服务器为192.168.1.50、端口7890，无需刷写路由器固件即可享受专线加速。"}}, {"@type": "Question", "name": "24. 客户端界面上的延迟测速（URL-Test毫秒数）与真实下载带宽成正比吗？", "acceptedAnswer": {"@type": "Answer", "text": "并不完全等同。客户端面板显示的毫秒数通常是通过代理隧道向generate_204端点发起一次HTTP HEAD握手测得的往返延迟（RTT），它反映的是链路的物理距离与响应敏捷度；而看4K视频或下载大文件取决于节点的出口带宽上限与TCP窗口吞吐量。例如香港专线延迟仅25ms适合交互办公，而某些美西大带宽节点虽然物理延迟140ms，单线程吞吐却依然能轻松跑满数百兆。"}}, {"@type": "Question", "name": "25. 为什么强烈不建议使用网上来历不明的免费节点或第三方在线订阅转换？", "acceptedAnswer": {"@type": "Answer", "text": "免费公共节点往往缺乏基本的安全隔离，部分恶意出口甚至会实施TLS降级探测、注入广告脚本或记录明文DNS请求；而不可信的第三方在线订阅转换后端在接收您的原始订阅URL时，能够完整截获您的专属Token与全量专线入口列表。使用支持本地直接解析YAML/JSON订阅的现代内核（如Mihomo与Sing-box），从源头杜绝中间人截留才是最安全的工程规范。"}}, {"@type": "Question", "name": "26. 同一账号最多支持多少台设备同时在线？家里和公司设备切换算超限吗？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "27. 什么是域名嗅探（Domain Sniffing）？开启后能解决哪些分流死角？", "acceptedAnswer": {"@type": "Answer", "text": "部分移动端App或硬编码程序不会向系统发起常规DNS查询，而是直接向预置IP地址发起TLS或HTTP连接，导致基于域名的分流规则（如DOMAIN-SUFFIX）失效并误走兜底路由。开启Mihomo或Sing-box的Sniffing域名嗅探功能后，代理内核会无损读取TLS ClientHello报文中的SNI字段还原真实目标域名，从而让精准分流规则重新生效。"}}, {"@type": "Question", "name": "28. 策略组中的select、url-test、fallback和load-balance有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "select为手动静态指定，适合需要固定单一地区IP的ChatGPT与网银场景；url-test会按设定周期自动并发测速并切换到当前延迟最低的节点，适合追求极速的日常浏览；fallback按配置列表先后顺序巡检连通性，仅在首选节点宕机时才无缝切往备选节点，兼顾IP稳定与高可用；load-balance则按哈希或轮询将不同连接分散到多条线路并发提速。"}}, {"@type": "Question", "name": "29. 使用代理期间遇到GitHub SSH克隆代码依然超时，为什么HTTPS正常但SSH不通？", "acceptedAnswer": {"@type": "Answer", "text": "Git的HTTPS克隆走标准443端口并遵循HTTP代理设置，而git@github.com形式的SSH连接默认走22端口且完全绕过系统HTTP代理。您有两种优雅解法：一是直接开启客户端的TUN虚拟网卡模式接管22端口流量；二是在用户目录下的~/.ssh/config文件中为github.com配置ProxyCommand通过本地127.0.0.1:7890的SOCKS5端口转发，并将主机端口改写为ssh.github.com的443端口。"}}, {"@type": "Question", "name": "30. 如何建立一套长期稳定、免折腾的个人跨平台代理运维习惯？", "acceptedAnswer": {"@type": "Answer", "text": "遵循“极简架构与双核备份”原则即可：第一，主力设备安装一个积极维护的开源客户端（如桌面端Clash Verge Rev，备选Sing-box），彻底卸载老旧停更软件；第二，开启订阅每24小时自动更新，不使用臃肿叠加的几十万条冗余广告规则以免拖慢内核内存；第三，收藏本站离线排障手册与在线连通性检测页，遇到网络波动先跑六维诊断，三分钟即可完成精准定位。"}}]}</script><meta name="twitter:title" content="机场推荐与梯子选择指南｜Clash、小火箭教程 - 飞鸟VPN">
+<meta name="twitter:description" content="飞鸟VPN整理机场推荐与梯子选择方法，提供Clash、Shadowrocket小火箭、v2rayN与sing-box教程、客户端下载导航及连接故障排查。65GB套餐年付99元，优选套餐新人八折20元。">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html" class="active">首页</a></li>
+        <li><a href="./recommend.html">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+
+<section class="kb-hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">飞鸟网络技术文库 · 协议架构与多端配置文档中心</div>
+      <h1>机场推荐与梯子选择指南<br><span>从选购到Clash、小火箭使用</span></h1>
+      <p class="hero-lead">面向研发工程师、学术检索人员与跨国协作团队构建的中文网络加速技术文库。从国内BGP多线接入、IPLC/IEPL物理过境专线底层链路，到Clash Mihomo、Shadowrocket、V2ray与Sing-box客户端精细化YAML/JSON分流工程，提供系统、可验证的配置规范与在线诊断工具。</p>
+      <ul class="hero-points">
+        <li>全栈专线解析：BGP多线入口与IPLC/IEPL二层内网专线架构拆解</li>
+        <li>双核配置实操：Mihomo YAML规则工程与Sing-box结构化JSON范式</li>
+        <li>无泄漏DNS体系：Fake-IP零等待映射、DoH加密上游与SNI域名嗅探</li>
+        <li>六维在线自检：浏览器网页请求检查，附DNS、TCP与UDP人工排查步骤</li>
+      </ul>
+      <div class="hero-actions">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary">立即使用</a>
+        <a href="./downloads/index.html" class="btn btn-secondary">客户端下载</a>
+        <a href="./network-test.html" class="btn btn-outline">网络检测</a>
+      </div>
+    </div>
+    <aside class="hero-panel" aria-label="核心文档快速矩阵">
+      <div class="hero-panel-title">
+        <span>核心文档与工具快速入口</span>
+        <span class="badge">工程索引</span>
+      </div>
+      <div class="quick-links-grid">
+        <a href="./downloads/clash.html" class="quick-nav-card">
+          <strong>Clash / Mihomo 教程</strong>
+          <span>YAML策略组编排、TUN虚拟网卡与Fake-IP防污染实战</span>
+        </a>
+        <a href="./downloads/shadowrocket.html" class="quick-nav-card">
+          <strong>Shadowrocket 教程</strong>
+          <span>iOS端NetworkExtension分流、按需连接与模块配置</span>
+        </a>
+        <a href="./wiki/index.html" class="quick-nav-card">
+          <strong>机场百科词典</strong>
+          <span>系统查阅IPLC、CN2 GIA、Reality、Hysteria2核心术语</span>
+        </a>
+        <a href="./network-test.html" class="quick-nav-card">
+          <strong>在线网络连通性诊断</strong>
+          <span>查看网页可达性与分步人工排查指南</span>
+        </a>
+      </div>
+      <div style="margin-top:1rem;padding-top:0.9rem;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;font-size:0.83rem;color:var(--text-muted);">
+        <span>全平台覆盖：Windows / macOS / Linux / iOS / Android</span>
+        <a href="./sitemap.html">完整目录 →</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="what-is-airport">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Architecture Fundamentals · 基础概念界定</span>
+      <h2 class="section-title">什么是机场？从单点直连隧道到分布式多节点订阅架构</h2>
+      <p class="section-desc">理解现代跨境加速网络的控制面（订阅与规则分发）与数据面（多入口中继与过境专线）解耦设计，是科学选型与高效排障的起点。</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-meta"><span class="tag">架构演进</span><span>控制面与数据面分离</span></div>
+        <h3 class="card-title">多地域节点集群与动态订阅分发机制</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.85rem;">在中文网络工程社区中，“机场”并非指航空基础设施，而是对<strong>采用集中式订阅控制面与分布式多地域专线节点集群的代理服务网络</strong>的形象统称。就像航空枢纽通过多条航线连接全球目的地一样，成熟的机场架构在境内布设多座BGP高可用接入点，在境外连接香港、东京、新加坡、硅谷、法兰克福等核心交换中心（IXP），并通过标准化的HTTPS订阅接口（Subscription API）向本地开源客户端下发加密节点参数与路由规则表。</p>
+          <p>在这一模型下，用户的终端不再硬编码绑定某一台孤立的海外VPS服务器，而是由本地内核（如Mihomo或Sing-box）根据实时RTT探测数据，在数十条备用链路之间毫秒级无缝调度，有助于降低单个节点故障的影响，但既有连接仍可能中断。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="tag">工程对比</span><span>分流精度与协议弹性</span></div>
+        <h3 class="card-title">现代机场订阅体系 vs 传统商业单通道VPN</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.85rem;">传统商业VPN大多沿用早期企业远程拨号思路：安装闭源专有驱动，启用后强行修改系统默认网关（0.0.0.0/0）接管所有网卡流量，且底层普遍依赖易被深度包检测（DPI）识别的OpenVPN、IPSec或固定特征WireGuard公网直连。这不仅导致访问国内银行、电商及同城CDN时被迫绕行海外产生数百毫秒延迟，还极易在晚高峰国际出口拥塞时频繁掉线。</p>
+          <p>相比之下，基于机场订阅与开源代理内核的工作流支持<strong>应用层与网络层双栈智能分流</strong>：借助高频维护的GeoIP与GeoSite规则库，国内流量在本地网卡较低开销直连，唯有命中跨境策略组的请求才进入TLS/AEAD加密专线隧道，兼顾原生低延迟与高隐蔽性。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="acceleration-principles">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Transmission Mechanics · 传输工程科普</span>
+      <h2 class="section-title">跨境网络加速底层原理：四阶段数据包全链路拆解</h2>
+      <p class="section-desc">一次跨境HTTPS请求之所以能从数秒超时缩短至数十毫秒秒开，核心在于消除了跨运营商绕行、公网出口丢包重传与明文DNS污染三大瓶颈。</p>
+    </div>
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-meta"><span class="badge">阶段 01</span><span>本地透明拦截与无污染解析</span></div>
+        <h3 class="card-title">Fake-IP与加密DNS前置介入</h3>
+        <p class="card-body">当浏览器或IDE发起跨境连接时，本地代理内核通过系统代理端口或TUN三层虚拟网卡捕获数据包，利用Fake-IP机制在微秒内即时映射虚拟地址完成TCP握手，并将真实域名封装进加密隧道交由远端清洁DoH服务器解析，从根源阻断本地UDP 53端口抢答污染。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">阶段 02</span><span>国内骨干网同城就近接入</span></div>
+        <h3 class="card-title">多线BGP高防中转入口汇聚</h3>
+        <p class="card-body">加密报文首先发往部署在深圳、上海、北京等核心枢纽的多线BGP入口节点。依托BGP自治系统动态路由宣告，无论用户处于电信、联通、移动还是长宽教育网环境，首跳流量均在境内高速骨干网内完成同网直达，避免跨网互联互通丢包。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">阶段 03</span><span>物理隔离跨越跨境拥塞节点</span></div>
+        <h3 class="card-title">IPLC/IEPL专线二层低抖动过境</h3>
+        <p class="card-body">流量抵达国内边界机房后，不再进入拥挤且受严格QoS流控限制的公共国际出口，而是直接导入运营商级点对点私有光纤通道（IPLC或IEPL以太网专线），以恒定带宽、不能据此保证不受网络策略影响和极低物理延迟直达香港或东京核心机房。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">阶段 04</span><span>海外IXP交换中心原生落地</span></div>
+        <h3 class="card-title">高信誉ASN出口与多路复用回传</h3>
+        <p class="card-body">过境专线对端服务器解密外层代理协议后，通过直连Google、Cloudflare、OpenAI、Fastly及Netflix对等互联（Peering）端口的高纯净度原生IP发起目标请求，并借助TLS 1.3会话复用与BBR拥塞控制算法将响应高速回传至本地终端。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="line-science">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Backbone Comparison · 机场线路科普</span>
+      <h2 class="section-title">五类主流跨境传输线路技术参数与晚高峰表现深度对比</h2>
+      <p class="section-desc">线路等级直接决定了晚高峰（20:00-23:30）国际骨干网满载时的丢包率与抖动上限。下表汇总了从普通公网直连到企业级IEPL以太网专线的架构区别（不代表本站实测）。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table"><thead><tr><th>线路</th><th>理解重点</th><th>选择时核对</th></tr></thead><tbody><tr><td>公网直连</td><td>终端直接访问境外入口</td><td>实测高峰期可用性</td></tr><tr><td>中转</td><td>通过额外服务器转发</td><td>入口与出口路径</td></tr><tr><td>CN2</td><td>运营商网络产品类别</td><td>实际路由与回程</td></tr><tr><td>IPLC / IEPL</td><td>点对点租用线路 / 以太网专线服务</td><td>服务范围、共享容量及实际表现</td></tr></tbody></table>
+    </div>
+    <div class="callout callout-tip">
+      <strong>链路鉴别工程提示：如何快速区分真专线与虚假标注？</strong>
+      路由追踪只能观察部分三层路径；隐藏的跳数、较低延迟或节点名称均无法单独证明专线类型。请结合服务商说明、合同范围及多时段使用结果判断。
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="core-tools">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Client Ecosystem &amp; Tutorials · 四大代理工具与实操教程</span>
+      <h2 class="section-title">四大主流开源代理内核深度解析与快速配置指南</h2>
+      <p class="section-desc">优秀的底层专线必须配合配置规范的本地代理客户端才能发挥完整吞吐潜力。以下按内核架构拆解Clash（Mihomo）、Shadowrocket、V2ray与Sing-box的技术特性及标准上手步骤。</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+      <article class="card">
+        <div class="card-meta"><span class="tag">桌面与安卓主力内核</span><span>Go语言 · YAML声明式规则引擎</span></div>
+        <h3 class="card-title">01. Clash / Clash Meta（Mihomo）深度介绍与配置步骤</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.8rem;">Clash生态（现以持续演进的开源<strong>Mihomo内核</strong>为绝对主力，代表GUI包括Clash Verge Rev、Mihomo Party与Clash Meta for Android）采用高可读性的YAML声明式语法组织代理节点、策略组（Proxy Groups）与外部规则提供者（Rule Providers）。其核心优势在于支持<code>url-test</code>延迟自动择优、<code>fallback</code>故障静默容灾、TLS SNI域名嗅探以及成熟的Fake-IP虚拟地址池，是目前多区域精细化分流事实上的行业标准。</p>
+          <ol class="step-list" style="margin:0.9rem 0;">
+            <li class="step-item">访问<a href="./downloads/clash.html">Clash教程</a>或<a href="./downloads/clash-meta.html">Clash Meta专页</a>下载适配系统的图形客户端并安装服务模式权限。</li>
+            <li class="step-item">在订阅（Profiles）管理栏粘贴HTTPS订阅地址执行拉取，设置每24小时后台自动同步远程Rule-Set。</li>
+            <li class="step-item">顶部出站模式勾选<strong>Rule（规则）</strong>，按需开启“系统代理”或“TUN虚拟网卡”，即可完成国内外精准分流。</li>
+          </ol>
+        </div>
+        <div class="card-footer">
+          <a href="./downloads/clash.html">Clash完整图文教程 →</a>
+          <a href="./downloads/clash-meta.html">Mihomo内核进阶 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-meta"><span class="tag">iOS / iPadOS 标杆工具</span><span>NetworkExtension · 低内存驻留</span></div>
+        <h3 class="card-title">02. Shadowrocket（小火箭）架构特点与iOS快速配置</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.8rem;">针对苹果iOS操作系统对后台VPN隧道扩展（PacketTunnelProvider）严苛的50MB内存红线限制，<strong>Shadowrocket</strong>采用高度精简的原生网络栈构建，完整兼容Trojan、VLESS-Reality、VMess AEAD、Hysteria2与TUIC等现代协议。它内置灵活的<code>.conf</code>分流规则引擎、HTTPS重写模块、本地DNS静态映射以及基于Wi-Fi/蜂窝状态触发的“按需连接（On Demand）”机制，能够全天候稳定驻留且极度省电。</p>
+          <ol class="step-list" style="margin:0.9rem 0;">
+            <li class="step-item">参照<a href="./downloads/ios.html">iOS下载准备指南</a>使用非国区App Store账户获取正版Shadowrocket应用。</li>
+            <li class="step-item">点击首页右上角<code>+</code>号，类型选择<code>Subscribe</code>，填入订阅URL保存；在底部全局路由中选择<strong>配置（Config）</strong>。</li>
+            <li class="step-item">进入配置详情拉取精简分流模块，打开顶部连接开关并授予系统VPN描述文件权限即可顺畅使用。</li>
+          </ol>
+        </div>
+        <div class="card-footer">
+          <a href="./downloads/shadowrocket.html">Shadowrocket详细教程 →</a>
+          <a href="./articles/shadowrocket-module-rewrite-guide.html">iOS按需连接配置 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-meta"><span class="tag">模块化协议先驱</span><span>Inbound / Routing / Outbound 管线</span></div>
+        <h3 class="card-title">03. V2ray / Xray 核心机制与 V2rayN 桌面端实操</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.8rem;">V2ray（及其高性能超集Xray-core）开创了现代模块化代理管线模型，将网络数据流清晰拆分为入站监听器（Inbound）、多维路由分发器（Routing）与多协议出站连接器（Outbound）。以Windows平台广受欢迎的<strong>V2rayN</strong>客户端为例，用户既能以Xray内核原生驱动VLESS-XTLS-Vision与Reality无域名抗审查协议，也能无缝切换Mihomo核心管理海量订阅节点，非常适合需要深度调优传输层参数（如WebSocket、gRPC、uTLS指纹）的技术用户。</p>
+          <ol class="step-list" style="margin:0.9rem 0;">
+            <li class="step-item">前往<a href="./downloads/v2rayn.html">V2rayN桌面端教程</a>获取包含双内核运行库的独立压缩包并解压至非中文路径。</li>
+            <li class="step-item">点击顶部菜单“订阅分组 -> 订阅分组设置”，添加订阅链接后点击“更新全部订阅（不通过代理）”。</li>
+            <li class="step-item">选中经过实测真连接延迟最低的专线节点设为活动服务器，底部状态栏选择“自动配置系统代理”与“绕过大陆”。</li>
+          </ol>
+        </div>
+        <div class="card-footer">
+          <a href="./downloads/v2rayn.html">V2rayN安装与配置手册 →</a>
+          <a href="./articles/v2ray-core-routing-deep-dive.html">V2ray三级路由解析 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-meta"><span class="tag">新一代全平台通用平台</span><span>结构化JSON · SRS二进制规则集</span></div>
+        <h3 class="card-title">04. Sing-box 统一配置范式与 TUN 透明代理工程</h3>
+        <div class="card-body">
+          <p style="margin-bottom:0.8rem;"><strong>Sing-box</strong>被誉为瑞士军刀级的下一代通用代理平台，凭借单一套严谨的结构化JSON配置即可在Windows、macOS、Linux服务器、iOS（SFM）与Android（SFA）全端原生运行。其里程碑式的改进在于引入了极速编译态<strong>SRS（Sing-box Rule-Set）二进制规则格式</strong>与完全解耦的独立DNS路由子系统，内存占用较传统纯文本规则大幅下降，内置的System/gVisor混合用户态TUN协议栈在接管UDP游戏与终端流量时表现尤为出色。</p>
+          <ol class="step-list" style="margin:0.9rem 0;">
+            <li class="step-item">阅读<a href="./downloads/sing-box.html">Sing-box全平台教程</a>获取对应系统的图形化客户端（SFM / SFA / 桌面GUI）。</li>
+            <li class="step-item">在Profiles标签页新建Remote远程配置，填入支持Sing-box结构化输出的订阅地址并完成首次规则集缓存下载。</li>
+            <li class="step-item">切换至Dashboard仪表盘启用<code>auto_route</code>透明TUN开关，通过内置Clash API面板随时切换区域策略组。</li>
+          </ol>
+        </div>
+        <div class="card-footer">
+          <a href="./downloads/sing-box.html">Sing-box实战配置指南 →</a>
+          <a href="./articles/sing-box-unified-profile-guide.html">JSON无泄漏DNS模板 →</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="prose">
+      <h3>生产级 Mihomo（Clash Meta）核心 DNS 与 TUN 防泄漏配置参考片段</h3>
+      <p>以下配置片段展示了本技术文库推荐的标准无泄漏双栈设定：通过<code>fake-ip</code>消除跨境DNS查询等待，利用国内加密DoH解析入口域名，并将所有非中国大陆域名交由代理隧道远端安全解析：</p>
+      <pre><code>mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+
+sniffer:
+  enable: true
+  override-destination: false
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080]
+
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  mtu: 1440
+  dns-hijack:
+    - any:53
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "+.msftconnecttest.com"
+    - "time.*.com"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="recommend">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Engineering Evaluation &amp; Recommendation · 选型标准与架构推荐</span>
+      <h2 class="section-title">如何科学选择高品质机场？六项客观工程指标与飞鸟vpn专线解析</h2>
+      <p class="section-desc">脱离底层拓扑谈速度毫无意义。我们在长期追踪测试中提炼出六项决定实际体验的核心技术指标，并以此对飞鸟vpn的专线基础设施进行客观架构说明。</p>
+    </div>
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 01</span><span>入口冗余设计</span></div>
+        <h3 class="card-title">多地域BGP智能接入集群</h3>
+        <p class="card-body">优质架构绝不依赖单一国内中转机房，而是在华南、华东、华北部署多组独立BGP高防入口，当某一光缆干线施工割接时由DNS健康检查秒级自动漂移。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 02</span><span>过境物理介质</span></div>
+        <h3 class="card-title">全节点IPLC/IEPL专线承载</h3>
+        <p class="card-body">考察主力1x倍率节点是否真正采用点对点物理内网专线过境，而非仅在少数高倍率昂贵节点放置专线、普通节点混杂廉价公网直连凑数。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 03</span><span>晚高峰SLA表现</span></div>
+        <h3 class="card-title">多线程吞吐余量与低抖动</h3>
+        <p class="card-body">重点观测晚间20:00至23:30全网拥塞窗口期的TCP重传率与UDP抖动曲线，严控带宽超售比才能保证千兆光纤随时拉满4K/8K流式传输。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 04</span><span>落地IP信誉度</span></div>
+        <h3 class="card-title">流媒体与AI原生纯净ASN</h3>
+        <p class="card-body">出口IP需具备高纯净度ISP信誉或内嵌无感DNS分流网关，确保ChatGPT、Claude、Cursor编程助手零403拦截，同时全区解锁Netflix与Disney+。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 05</span><span>现代协议兼容</span></div>
+        <h3 class="card-title">标准加密隧道与零私有后门</h3>
+        <p class="card-body">全面支持开源社区公开审计的Trojan、VLESS、SS-AEAD等标准加密协议，原生适配Clash Mihomo、Shadowrocket与Sing-box，不强制捆绑闭源客户端。</p>
+      </div>
+      <div class="card">
+        <div class="card-meta"><span class="badge">指标 06</span><span>安全与运维响应</span></div>
+        <h3 class="card-title">零日志设计与工单技术深度</h3>
+        <p class="card-body">转发节点内存态无日志处理业务载荷，订阅控制台支持随时一键重置UUID凭证，且值班运维具备扎实的路由与内核级排障支持能力。</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--accent);background:var(--bg-subtle);">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div class="card-meta"><span class="tag">主力参考架构 · 飞鸟vpn</span><span>全线 BGP + IEPL/IPLC 混合专线网络</span></div>
+          <h3 class="card-title" style="font-size:1.35rem;margin-bottom:0.75rem;">飞鸟vpn 跨境专线网络工程特性概览</h3>
+          <p>飞鸟vpn是本站知识库名称，主要整理机场选择、网络基础和客户端教程。推荐入口前往FlyV合作注册页面，可能产生推广佣金。本站没有独立实测报告，也未核实服务的专线架构、第三方订阅兼容性或平台解锁承诺；这些内容请以服务方当前说明和自己的使用条件为准。</p>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">控制台原生输出经过精简调优的Clash Mihomo、Shadowrocket及Sing-box专属分流订阅模板，内置OpenAI/Claude独立纯净路由组与全区流媒体动态解锁机制，适合对链路确定性有严苛要求的研发人员、远程团队与高清影音用户。</p>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.4rem;">
+          <div style="font-weight:700;margin-bottom:0.75rem;color:var(--text-main);">核心技术规格速览</div>
+          <ul class="price-features" style="margin-bottom:1.25rem;">
+            <li>国内多核心枢纽BGP多线入口，电信/联通/移动同网毫秒级接入</li>
+            <li>全系标配IEPL/IPLC物理隔离过境专线，晚高峰恒定低丢包</li>
+            <li>原生支持Netflix、Disney+、YouTube 8K及ChatGPT/Claude/Cursor</li>
+            <li>全兼容开源生态：Clash Meta、Shadowrocket、V2rayN、Sing-box</li>
+            <li>透明流量倍率公示，支持一键重置订阅Token与工单在线技术协同</li>
+          </ul>
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+            <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary">前往飞鸟vpn控制台注册</a>
+            <a href="./articles/airport-selection-architecture.html" class="btn btn-outline">阅读链路甄别研报</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="downloads-hub">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Multi-Platform Downloads · 全平台软件下载与独立手册</span>
+      <h2 class="section-title">全平台开源代理客户端下载导航与分步配置中心</h2>
+      <p class="section-desc">按操作系统与内核架构分类整理，每份独立手册均包含版本架构对照表、模拟UI界面注解、TUN与DNS调优参数及专属排障问答。</p>
+    </div>
+    <div class="grid-4" style="margin-bottom:1.5rem;">
+      <article class="card">
+        <div class="card-meta"><span class="tag">桌面系统 · x64 / ARM64</span></div>
+        <h3 class="card-title"><a href="./downloads/windows.html">Windows 客户端下载</a></h3>
+        <p class="card-body">涵盖Windows 10/11平台下Clash Verge Rev、Mihomo Party与V2rayN的服务模式部署、Wintun虚拟网卡接管终端与UWP回环豁免完整教程。</p>
+        <div class="card-footer"><span>含UI图解与配置</span><a href="./downloads/windows.html">进入Windows专页 →</a></div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">移动系统 · ARM64-v8a</span></div>
+        <h3 class="card-title"><a href="./downloads/android.html">Android 客户端下载</a></h3>
+        <p class="card-body">面向安卓手机、平板与Android TV电视盒子，详解Clash Meta for Android与Sing-box分应用代理（Per-App Proxy）及防后台杀进程设置。</p>
+        <div class="card-footer"><span>APK架构选型指南</span><a href="./downloads/android.html">进入Android专页 →</a></div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">苹果桌面 · Apple Silicon / Intel</span></div>
+        <h3 class="card-title"><a href="./downloads/macos.html">MacOS 客户端下载</a></h3>
+        <p class="card-body">针对M系列Apple Silicon与Intel芯片Mac设备，提供Universal原生编译客户端安装、Helper权限授予、Homebrew与Git终端透明加速方案。</p>
+        <div class="card-footer"><span>macOS系统扩展调优</span><a href="./downloads/macos.html">进入MacOS专页 →</a></div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">苹果移动 · iPhone / iPad</span></div>
+        <h3 class="card-title"><a href="./downloads/ios.html">iOS 客户端配置教程</a></h3>
+        <p class="card-body">系统讲解外区Apple ID安全登录App Store规范（杜绝iCloud锁机风险），以及Shadowrocket与Sing-box iOS版的低功耗分流配置流程。</p>
+        <div class="card-footer"><span>安全合规获取指南</span><a href="./downloads/ios.html">进入iOS专页 →</a></div>
+      </article>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-main);">按内核与专用客户端查阅深度实操手册</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);">直接跳转至各核心软件的独立安装配置、界面注解与规则调优专页：</p>
+        </div>
+        <a href="./downloads/index.html" class="btn btn-secondary btn-sm">查看全部客户端对比总表 →</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:0.75rem;">
+        <a href="./downloads/clash.html" class="quick-nav-card"><strong>Clash 下载与配置教程</strong><span>桌面端经典规则分流与策略组管理</span></a>
+        <a href="./downloads/clash-meta.html" class="quick-nav-card"><strong>Clash Meta (Mihomo) 教程</strong><span>新一代嗅探、Hysteria2与Reality内核</span></a>
+        <a href="./downloads/shadowrocket.html" class="quick-nav-card"><strong>Shadowrocket 专题教程</strong><span>iOS小火箭订阅更新、重写与按需连接</span></a>
+        <a href="./downloads/v2rayn.html" class="quick-nav-card"><strong>V2rayN 桌面端使用手册</strong><span>Xray与Mihomo双核切换及路由优先级</span></a>
+        <a href="./downloads/sing-box.html" class="quick-nav-card"><strong>Sing-box 跨平台实战教程</strong><span>结构化JSON配置与SRS二进制规则集</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing"><div class="container"><div class="section-header"><span class="eyebrow">套餐与预算</span><h2 class="section-title">轻量年付，或选新人八折</h2><p class="section-desc">65GB套餐年付¥99，折合¥8.25/月；优选套餐原价¥25，新人注册八折仅¥20。先看自己的使用需求，再决定购买方式。</p></div><div class="grid-4 pricing-grid"><article class="price-card"><h3 class="price-name">入门套餐</h3><p class="price-desc">轻量浏览与日常查资料</p><div class="price-amount">¥8.25</div><p class="price-period">折合每月 · 按年支付¥99</p><ul class="price-features"><li>65GB流量</li><li>年付总金额：¥99</li><li>¥8.25为折合月费，非月付金额</li></ul><a class="btn btn-outline" href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">选择65GB年付套餐</a></article><article class="price-card featured"><span class="price-badge">优选推荐 · 新人八折</span><h3 class="price-name">优选套餐</h3><p class="price-desc">新人更值得先看的选择</p><div class="price-amount">¥20</div><p class="price-period">新人注册八折 · 原价¥25</p><ul class="price-features"><li>新人优惠：¥25 × 80% = ¥20</li><li>原价：<del>¥25</del></li><li>流量与有效期以购买页说明为准</li></ul><a class="btn btn-primary" href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">新人八折，立即查看</a></article><article class="price-card"><h3 class="price-name">高级预算</h3><p class="price-desc">更高使用量的选购预算</p><div class="price-amount">¥35+</div><p class="price-period">月度预算参考 · 非在售套餐报价</p><ul class="price-features"><li>预算高于入门与优选套餐</li><li>按实际需求比较流量和并发限制</li><li>季付、年付及实际价格需另行核对</li></ul><a class="btn btn-outline" href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">比较实际套餐</a></article><article class="price-card"><h3 class="price-name">企业预算</h3><p class="price-desc">团队需求先核对服务范围</p><div class="price-amount">¥99+</div><p class="price-period">月度预算参考 · 非企业套餐报价</p><ul class="price-features"><li>预算高于个人优选套餐</li><li>核对授权设备、支持范围和账单</li><li>不预设独享带宽或服务等级承诺</li></ul><a class="btn btn-outline" href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">咨询团队适用方案</a></article></div><p class="pricing-note">前两项为已提供的真实价格。高级与企业卡片是更高预算对照，不代表已确认的在售方案；付款前请核对实际流量、有效期、优惠条件及订单总额。</p></div></section>
+
+<section class="section section-alt" id="reviews"><div class="container"><div class="section-header"><h2 class="section-title">15个使用场景的体验核对清单</h2><p>以下为编辑整理的评估场景，不是用户评价或真实客户证言。收到经授权且可核实的反馈后再另行刊登。</p></div><div class="grid-3"><article class="review-card"><h3>速度</h3><p>下载软件依赖时，不要只看瞬时峰值。用同一个文件连续下载几分钟，比较平均速度和重试次数，同时记录本地宽带是否被其他设备占满。</p></article><article class="review-card"><h3>稳定性</h3><p>远程工作需要关注连接持续时间。记录一次完整会议或远程终端会话，区分主动休眠、Wi-Fi断开与远端节点故障，避免把所有中断归因于线路。</p></article><article class="review-card"><h3>客服</h3><p>购买之前先看支持渠道与服务时间。提交问题时附上系统版本、发生时段和脱敏错误，观察回复是否给出可执行步骤，不要把一句在线承诺当成响应保障。</p></article><article class="review-card"><h3>流媒体</h3><p>先确认账号所属地区、平台服务范围和片源版权。选用目标地区节点后实际播放，再检查清晰度与缓冲；一次成功无法证明长期可用。</p></article><article class="review-card"><h3>AI工具</h3><p>先查工具支持的国家或地区与账户条件。网页能打开并不意味着API同样可用，需分别观察登录、对话和长文本响应，不通过切换节点规避账户政策。</p></article><article class="review-card"><h3>游戏</h3><p>进入训练场或低风险对局观察抖动与丢包，确认UDP支持范围。下载速度很快不等于操作响应稳定，普通网页代理也不一定适合游戏流量。</p></article><article class="review-card"><h3>手机网络</h3><p>对比家庭Wi-Fi与手机数据连接，每次只改变一种条件。关闭其他VPN应用后重试，记录切换网络时是否需要重新连接，避免多个隧道互相干扰。</p></article><article class="review-card"><h3>电脑办公</h3><p>确认浏览器、终端与桌面应用是否使用相同代理路径。系统代理通常无法覆盖全部程序，需要按应用说明设置，并保留退出时恢复网络的方法。</p></article><article class="review-card"><h3>家庭设备</h3><p>分享网络之前核对服务是否允许多设备与路由器使用。只在可信局域网开放监听端口，避免在公共Wi-Fi暴露代理入口，并为家庭成员保留直连路径。</p></article><article class="review-card"><h3>DNS</h3><p>先记录解析错误的完整域名及时间，再与另一可信网络比较。加密DNS只是保护查询传输的一种方式，不能单凭开启开关就认定没有泄漏或解析异常。</p></article><article class="review-card"><h3>费用</h3><p>比较整个付款周期的总金额，而不是只看折合月费。流量倍率、过期清零和退款条件都会影响实际成本，新用户宜先选择能够承担损失的小额周期。</p></article><article class="review-card"><h3>隐私</h3><p>查看服务与客户端各自的隐私说明，避免把订阅地址提交到公共转换网站。分享日志前删除令牌、邮箱和节点凭据，加密连接也无法消除全部追踪风险。</p></article><article class="review-card"><h3>视频会议</h3><p>测试麦克风共享与屏幕共享时的实际会议表现，留意上行带宽和Wi-Fi干扰。会议前准备手机热点备选，切换出口可能导致重连，重要会议不宜临时修改配置。</p></article><article class="review-card"><h3>安装维护</h3><p>只从开发者项目或系统商店下载安装包，核对处理器架构与最低系统要求。升级之前备份脱敏配置并阅读迁移说明，出现问题时能回退到已知正常的版本。</p></article><article class="review-card"><h3>长期使用</h3><p>每隔一段时间重新核对流量、设备数量和主要应用需求。保留少量可比较的使用记录，比收集几十个无法验证的排行榜名次更有助于判断续费是否值得。</p></article></div></div></section>
+
+<section class="section" id="featured-articles">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Technical Library · 推荐资讯与热门深度文章</span>
+      <h2 class="section-title">跨境网络工程专栏：协议拆解、规则架构与一线排障研报</h2>
+      <p class="section-desc">精选本知识库最具代表性的十二篇原创深度技术文章，覆盖线路甄别、内核调优、流媒体与AI风控规避全链路。</p>
+    </div>
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <article class="card">
+        <div class="card-meta"><span class="tag">机场推荐</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+        <p class="card-body">拆解多线BGP接入、内网过境专线与落地原生ASN的三段式链路架构，建立可量化的节点评估框架。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/airport-selection-architecture.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">IPLC线路介绍</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/iplc-private-line-principles.html">IPLC线路介绍：内网专线物理隔离如何绕过公网拥堵实现恒定低延迟传输</a></h3>
+        <p class="card-body">深入剖析国际私有专线的物理隔离特性、点对点SDH/MPLS传输路径及晚高峰低丢包（仍须实际测量）机理。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/iplc-private-line-principles.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">IEPL线路介绍</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/iepl-ethernet-line-advantages.html">IEPL线路介绍：以太网专线二层转发机制及其在企业级高频交互中的核心优势</a></h3>
+        <p class="card-body">对比OSI二层帧透传与三层路由转发的包头开销差异，解析IEPL专线在极低抖动场景下的工程价值。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/iepl-ethernet-line-advantages.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Clash配置教程</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/clash-yaml-rule-architecture.html">Clash配置教程进阶：从零编写高可维护性的YAML分流规则与策略组架构</a></h3>
+        <p class="card-body">系统讲解Rule-Set按需加载、锚点复用、策略组嵌套及防环路路由匹配优先级规范。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/clash-yaml-rule-architecture.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Clash Meta教程</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/clash-meta-mihomo-kernel-guide.html">Clash Meta教程全解：Mihomo内核专属嗅探、Geosite精简与并发DNS调优实战</a></h3>
+        <p class="card-body">实战演示TLS SNI嗅探、Fake-IP过滤白名单与并发DoH上游配置，减少部分DNS异常与分流死角。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/clash-meta-mihomo-kernel-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Shadowrocket使用教程</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/shadowrocket-module-rewrite-guide.html">Shadowrocket使用教程：iOS端规则分流、本地DNS映射与按需连接自动化配置</a></h3>
+        <p class="card-body">针对iOS NetworkExtension严格内存限制，优化小火箭规则集体积、按需睡眠重连与流媒体分流。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/shadowrocket-module-rewrite-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Sing-box教程</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/sing-box-unified-profile-guide.html">Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流</a></h3>
+        <p class="card-body">采用新一代SRS二进制规则集与独立DNS路由表，打造桌面与移动端高度一致的透明代理配置。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/sing-box-unified-profile-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Reality协议介绍</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/vless-xtls-reality-deep-analysis.html">Reality协议介绍：无需自备域名如何借用权威站点指纹消除TLS服务端特征</a></h3>
+        <p class="card-body">从TLS握手报文结构与uTLS客户端指纹角度，详解Reality消除服务端主动探测特征的密码学逻辑。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/vless-xtls-reality-deep-analysis.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">ChatGPT访问指南</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/chatgpt-api-web-access-guide.html">ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构</a></h3>
+        <p class="card-body">构建独立静态AI策略组，锁定高信誉原生IP并保持SSE流式长连接零中断的完整实操方案。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/chatgpt-api-web-access-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">Netflix解锁</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/netflix-native-dns-unlock.html">Netflix解锁技术内幕：原生IP、DNS动态分流与非自制剧区域限制破除方案</a></h3>
+        <p class="card-body">解析流媒体平台ASN数据库风控机制，配置高精度域名规则集实现全区超清非自制剧无感解锁。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/netflix-native-dns-unlock.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">网络加速知识</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/dns-leak-fakeip-redirhost-guide.html">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</a></h3>
+        <p class="card-body">用抓包时序图还原UDP抢答污染过程，量化对比Fake-IP零等待连接与Redir-Host的真实开销。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/dns-leak-fakeip-redirhost-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-meta"><span class="tag">网络连接异常排查</span><span>技术专刊</span></div>
+        <h3 class="card-title"><a href="./articles/proxy-connection-failure-diagnosis.html">网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位</a></h3>
+        <p class="card-body">面向一线排障场景整理的分层诊断决策树，覆盖NTP时钟偏差、端口抢占与MTU黑洞修复。</p>
+        <div class="card-footer">
+          <span>深度架构解析</span>
+          <a href="./articles/proxy-connection-failure-diagnosis.html">阅读全文 →</a>
+        </div>
+      </article>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.9rem;justify-content:center;">
+      <a href="./articles/index.html" class="btn btn-primary">浏览全部 30 篇技术专刊 →</a>
+      <a href="./wiki/index.html" class="btn btn-secondary">查阅机场百科术语词典 →</a>
+      <a href="./network-test.html" class="btn btn-outline">打开在线网络连通性检测 →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="faq">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Knowledge Base FAQ · 常见问题百问精编</span>
+      <h2 class="section-title">跨境加速与客户端配置 30 个核心技术问题详解答疑</h2>
+      <p class="section-desc">支持输入任意关键词（如 Clash、TUN、Fake-IP、ChatGPT、Netflix、超时、倍率）实时检索过滤对应排障方案。</p>
+    </div>
+    <div class="faq-search-wrap">
+      <input type="search" class="search-input" data-faq-search placeholder="输入问题关键词实时检索（例如：订阅导入 / TUN模式 / DNS泄漏 / 403风控）..." aria-label="搜索常见问题">
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" type="button">1. 机场是什么？它与传统单节点VPN在底层架构上有何本质区别？</button>
+        <div class="faq-answer"><p>在跨境网络工程语境中，“机场”是指采用多地域分布式服务器集群、BGP国内高可用中转入口以及IPLC/IEPL内网过境专线构建的加密代理订阅网络。传统VPN通常采用单点公网直连与全局接管路由，一旦国际出口拥塞或单一IP受阻便全线断联；而现代机场通过统一订阅接口（Subscription URL）下发数十个港、日、新、美、欧节点及精细化GeoIP/GeoSite分流规则，使国内流量毫秒级直连、跨境流量经由物理隔离专线低延迟转发。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">2. 如何购买并获取飞鸟vpn的专属加密订阅地址？</button>
+        <div class="faq-answer"><p>点击页面顶部的“立即使用”或价格方案区的控制台入口即可访问合作服务面板。使用常用邮箱完成账号注册后，根据日常流量规模（轻度网页检索、4K流媒体或高频AI研发）选购月付、季付或年付套餐。订单即时激活后，进入控制台首页“一键订阅”模块，即可复制适配Clash Mihomo、Shadowrocket或Sing-box的HTTPS加密订阅链接。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">3. 新手初次拿到订阅链接后如何使用？标准三步闭环是什么？</button>
+        <div class="faq-answer"><p>标准启用流程仅需三步：第一，前往本站“客户端下载”栏目，根据您的操作系统（Windows、macOS、Android或iOS）安装对应开源图形客户端；第二，复制控制台专属订阅URL并粘贴至客户端的“配置/订阅（Profiles）”栏执行拉取更新；第三，将出站模式设为“规则（Rule）”模式，开启“系统代理”或“TUN虚拟网卡”，即可实现国内外智能无感分流。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">4. 如何导入订阅？一键拉取与手动URL导入哪种方式更稳妥？</button>
+        <div class="faq-answer"><p>桌面端与移动端均支持“URL Schema一键唤起导入”与“复制HTTPS链接手动粘贴”两种方式。在工程实践中，更推荐复制完整HTTPS订阅链接手动粘贴至客户端订阅管理栏，并设置每12至24小时自动静默更新。手动导入能够避免浏览器拦截自定义协议弹窗，同时方便核对User-Agent请求头，确保服务端下发包含完整Hysteria2或Reality参数的配置模板。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">5. 如何配置Clash（及Mihomo内核客户端）以兼顾高速与防DNS泄漏？</button>
+        <div class="faq-answer"><p>在Clash Verge Rev或Mihomo Party中导入订阅后，建议执行四项关键设置：其一，确认内核切换为支持现代协议的Mihomo核心；其二，顶部代理模式选择Rule（规则分流），切勿长期停留在Global全局模式以免拖慢国内网银与视频访问；其三，在DNS配置中启用Fake-IP增强模式并配置加密DoH上游；其四，若需代理终端Git或UWP应用，开启TUN模式并将堆栈设为Mixed。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">6. 如何配置Shadowrocket（小火箭）实现iOS端低功耗按需自动连接？</button>
+        <div class="faq-answer"><p>在iOS设备上打开Shadowrocket，点击右上角加号选择“类型：Subscribe”，粘贴订阅链接保存后，务必将首页底部的“全局路由”设为“配置（Config）”。随后进入“设置 -> 代理 -> DNS”确认未填写被污染的明文公网DNS，并在“按需连接（On Demand）”中添加自动睡眠唤醒重连规则，即可避免锁屏后台断联并显著降低基带耗电。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">7. 如何解决连接失败、节点全部显示Timeout超时的常见故障？</button>
+        <div class="faq-answer"><p>遇到节点批量Timeout时请按以下黄金顺序排查：首先，检查设备系统时间与标准NTP时钟误差是否超过30秒（TLS证书校验与VMess认证对时间极其敏感）；其次，关闭其他残留的代理软件或浏览器插件，排查7890/7897本地端口冲突；再次，在客户端内点击“更新订阅”获取最新BGP入口域名；最后，可使用本站“网络连通性检测”工具判断是否为校园网UDP/SNI封锁。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">8. 如何提升速度？千兆宽带跑不满带宽时应调整哪些参数？</button>
+        <div class="faq-answer"><p>若本地带宽充足但跨境测速受限，可从四方面调优：第一，优先选择标注有IPLC或IEPL的近距离大带宽节点（如香港、日本、新加坡），避开高延迟跨洲绕行链路；第二，在客户端TUN设置中将MTU调整为1400至1460区间，消除加密封装导致的IP分片重传；第三，尝试在浏览器中临时关闭实验性QUIC协议以规避运营商对UDP大流量的QoS限速；第四，启用URL-Test策略组自动锁定最低RTT节点。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">9. 什么是BGP多线中转入口？为什么它决定了跨网访问的第一跳延迟？</button>
+        <div class="faq-answer"><p>国内电信、联通、移动及教育网之间存在明显的跨运营商互联互通瓶颈。BGP（边界网关协议）多线机房通过同时宣告多条运营商骨干自治域路由，让无论使用哪家宽带的用户都能以同网最短物理路径接入国内中转服务器，彻底消除跨网绕行丢包，为后续进入跨境专线奠定个位数毫秒级的首跳基础。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">10. IPLC内网专线与IEPL以太网专线在实际体验中有什么差异？</button>
+        <div class="faq-answer"><p>两者均属于物理隔离的跨境点对点点专线，完全不过公网国际出口防火墙，因此晚高峰均不会出现拥堵波动。区别在于协议层级：IPLC工作在传输层/网络层专线通道，兼容性极广；而IEPL工作在OSI数据链路层（二层以太网帧透传），省去了中间路由器的三层包头拆封开销，端到端抖动（Jitter）更低，尤其契合高频API调用、实时语音及竞技联机场景。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">11. 系统代理（System Proxy）与TUN虚拟网卡模式应当如何按场景取舍？</button>
+        <div class="faq-answer"><p>系统代理仅修改操作系统的HTTP/SOCKS环境变量，轻量省电且无需管理员权限，适合90%的日常网页浏览与常规办公软件；但命令行终端（PowerShell、Bash）、Docker守护进程、部分桌面IDE及游戏客户端默认忽略系统环境变量。此时开启TUN虚拟网卡模式可在网络层（L3）无感接管本机全部TCP与UDP流量，实现真正的零遗漏透明分流。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">12. 什么是Fake-IP机制？为什么它比传统Redir-Host模式响应更快？</button>
+        <div class="faq-answer"><p>在Redir-Host模式下，客户端必须先等待远端DNS返回真实IP地址后才能决策路由并发起连接，平白增加了一次跨境DNS查询往返耗时。Fake-IP模式则在应用发起域名查询瞬间立即返回一个保留网段虚拟地址（如198.18.0.1/16），让浏览器零等待发出携带域名信息的TCP请求，代理内核随后将域名直接交由远端节点并发解析与连接，既彻底杜绝本地DNS污染，又削减了握手RTT。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">13. 访问ChatGPT、Claude或使用Cursor编程时频繁遭遇403拦截该如何处理？</button>
+        <div class="faq-answer"><p>大模型服务商不仅校验出口IP所属国家，还会综合评估IP段的ASN信誉度、请求头地区一致性以及会话期间IP是否频繁跳变。建议在Clash或Sing-box中建立独立的“AI专属静态选择组（select）”，手动固定一个美国、日本或新加坡的原生纯净节点，切勿将AI域名放入短周期自动切换的URL-Test组中，以免对话中途出口IP变更触发风控。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">14. 观看Netflix与Disney+时提示所在地区不可用或仅能看自制剧怎么办？</button>
+        <div class="faq-answer"><p>流媒体平台会将机房广播IP识别为代理流量并仅放行自制剧（Originals）。解决方法是：第一，在策略组中为Netflix、Disney+指定带有原生住宅/ISP属性或内置DNS动态解锁能力的专用节点；第二，确保客户端开启了域名嗅探（Sniffing）与防WebRTC泄漏，清除浏览器对应站点的Cookie与地理位置缓存后重新打开即可正常加载完整片库。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">15. 流量倍率（如0.5x、1x、2x）代表什么含义？日常如何合理规划配额？</button>
+        <div class="faq-answer"><p>流量倍率是机场根据底层线路硬件采购成本设定的计量系数：例如连接1x标准IEPL节点下载1GB文件扣除1GB套餐配额；连接0.5x闲时大带宽下载节点下载1GB仅扣除0.5GB；而连接高成本稀缺原生家宽节点可能按1.5x或2x计费。日常可将软件大体积更新与网盘同步指向低倍率高吞吐节点，把主力1x专线留给交互式业务。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">16. 订阅链接泄露会带来什么风险？如何在控制台执行安全重置？</button>
+        <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">17. 为什么开启代理后国内视频网站变慢或企业内网OA系统无法打开？</button>
+        <div class="faq-answer"><p>这通常源于两个原因：一是误将客户端设为了Global（全局代理）模式，导致访问国内服务器被迫绕行境外再回国；二是启用了TUN接管但未将公司内网私有网段（如10.0.0.0/8、172.16.0.0/12）加入路由排除列表（route-exclude-address）。切回Rule规则模式并补充内网直连规则（DOMAIN-SUFFIX或IP-CIDR,DIRECT）即可立即恢复。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">18. Windows系统启动TUN模式时提示虚拟网卡创建失败或缺少权限如何修复？</button>
+        <div class="faq-answer"><p>Windows平台下Mihomo或Sing-box创建Wintun虚拟网卡需要系统管理员令牌及正常的Windows基础过滤引擎（BFE）服务。请在客户端设置中开启“服务模式（Service Mode）”安装守护进程，或右键以管理员身份运行程序；若曾安装过旧版WireGuard或第三方网银安全驱动导致网卡驱动冲突，可在设备管理器卸载残留虚拟适配器后重启客户端自动重建。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">19. macOS系统更新后Safari能上网但Chrome或终端无法联网是什么原因？</button>
+        <div class="faq-answer"><p>macOS升级系统版本时偶尔会重置网络扩展（Network Extension）授权或残留失效的系统SOCKS代理指向。请前往“系统设置 -> 网络 -> 代理”检查是否存在已退出软件遗留的127.0.0.1死端口映射，将其全部关闭后，重新在Clash Verge Rev或Sing-box图形端开启系统代理或重新授予TUN系统网络扩展权限即可解决。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">20. Android手机锁屏几分钟后代理自动断开，如何设置后台持久化运行？</button>
+        <div class="faq-answer"><p>国产定制Android系统（如HyperOS、ColorOS、OriginOS）默认带有激进的后台墓碑省电机制，会在熄屏后强行回收VPN服务进程。请进入系统“应用设置 -> 电量管理”，将Clash Meta for Android或Sing-box设为“无限制/允许完全后台行为”，同时在多任务视图给应用卡片加锁，并在系统VPN设置中开启“始终开启的VPN”。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">21. iOS国区App Store搜索不到Shadowrocket或Sing-box客户端该如何解决？</button>
+        <div class="faq-answer"><p>由于苹果应用商店的区域合规分发机制，跨境网络调试类工具仅在美区、港区、日区等非中国大陆区域的App Store上架。切勿在系统“设置”顶部的iCloud主账号处直接登录陌生共享账号（极易导致设备锁死），正确做法是仅打开桌面上的App Store应用，退出商店商店媒体账户并登录本人注册的海外Apple ID完成下载，下载后切回原账号即可正常更新使用。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">22. Trojan、VLESS-Reality与Hysteria2三种主流协议分别适合什么网络环境？</button>
+        <div class="faq-answer"><p>Trojan将加密载荷完全封装在标准TLS 1.3 HTTPS流量之后，CPU开销极低且与常规网页访问无异，是最稳健的全场景主力协议；VLESS-Reality通过借用权威大厂站点的真实TLS证书指纹消除了服务端自签证书特征，极擅长穿透严苛的校园网与企业防火墙；Hysteria2基于改进型QUIC（UDP）构建并内置BBR级暴力拥塞算法，在高丢包跨洋弱网中吞吐爆发力最强。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">23. 如何在局域网内将电脑的代理连接共享给PS5、Switch或Apple TV使用？</button>
+        <div class="faq-answer"><p>在桌面端Clash或Sing-box配置中开启“允许局域网连接（Allow LAN）”，确认监听地址为0.0.0.0且本机防火墙放行了混合代理端口（如7890），并查看电脑的内网固定IP（如192.168.1.50）。随后在PS5、Switch或电视盒子的Wi-Fi高级设置中手动填写HTTP代理服务器为192.168.1.50、端口7890，无需刷写路由器固件即可享受专线加速。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">24. 客户端界面上的延迟测速（URL-Test毫秒数）与真实下载带宽成正比吗？</button>
+        <div class="faq-answer"><p>并不完全等同。客户端面板显示的毫秒数通常是通过代理隧道向generate_204端点发起一次HTTP HEAD握手测得的往返延迟（RTT），它反映的是链路的物理距离与响应敏捷度；而看4K视频或下载大文件取决于节点的出口带宽上限与TCP窗口吞吐量。例如香港专线延迟仅25ms适合交互办公，而某些美西大带宽节点虽然物理延迟140ms，单线程吞吐却依然能轻松跑满数百兆。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">25. 为什么强烈不建议使用网上来历不明的免费节点或第三方在线订阅转换？</button>
+        <div class="faq-answer"><p>免费公共节点往往缺乏基本的安全隔离，部分恶意出口甚至会实施TLS降级探测、注入广告脚本或记录明文DNS请求；而不可信的第三方在线订阅转换后端在接收您的原始订阅URL时，能够完整截获您的专属Token与全量专线入口列表。使用支持本地直接解析YAML/JSON订阅的现代内核（如Mihomo与Sing-box），从源头杜绝中间人截留才是最安全的工程规范。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">26. 同一账号最多支持多少台设备同时在线？家里和公司设备切换算超限吗？</button>
+        <div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">27. 什么是域名嗅探（Domain Sniffing）？开启后能解决哪些分流死角？</button>
+        <div class="faq-answer"><p>部分移动端App或硬编码程序不会向系统发起常规DNS查询，而是直接向预置IP地址发起TLS或HTTP连接，导致基于域名的分流规则（如DOMAIN-SUFFIX）失效并误走兜底路由。开启Mihomo或Sing-box的Sniffing域名嗅探功能后，代理内核会无损读取TLS ClientHello报文中的SNI字段还原真实目标域名，从而让精准分流规则重新生效。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">28. 策略组中的select、url-test、fallback和load-balance有什么区别？</button>
+        <div class="faq-answer"><p>select为手动静态指定，适合需要固定单一地区IP的ChatGPT与网银场景；url-test会按设定周期自动并发测速并切换到当前延迟最低的节点，适合追求极速的日常浏览；fallback按配置列表先后顺序巡检连通性，仅在首选节点宕机时才无缝切往备选节点，兼顾IP稳定与高可用；load-balance则按哈希或轮询将不同连接分散到多条线路并发提速。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">29. 使用代理期间遇到GitHub SSH克隆代码依然超时，为什么HTTPS正常但SSH不通？</button>
+        <div class="faq-answer"><p>Git的HTTPS克隆走标准443端口并遵循HTTP代理设置，而git@github.com形式的SSH连接默认走22端口且完全绕过系统HTTP代理。您有两种优雅解法：一是直接开启客户端的TUN虚拟网卡模式接管22端口流量；二是在用户目录下的~/.ssh/config文件中为github.com配置ProxyCommand通过本地127.0.0.1:7890的SOCKS5端口转发，并将主机端口改写为ssh.github.com的443端口。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">30. 如何建立一套长期稳定、免折腾的个人跨平台代理运维习惯？</button>
+        <div class="faq-answer"><p>遵循“极简架构与双核备份”原则即可：第一，主力设备安装一个积极维护的开源客户端（如桌面端Clash Verge Rev，备选Sing-box），彻底卸载老旧停更软件；第二，开启订阅每24小时自动更新，不使用臃肿叠加的几十万条冗余广告规则以免拖慢内核内存；第三，收藏本站离线排障手册与在线连通性检测页，遇到网络波动先跑六维诊断，三分钟即可完成精准定位。</p></div>
+      </div>
+    </div>
+    <div style="margin-top:1.75rem;text-align:center;">
+      <a href="./faq.html" class="btn btn-secondary">前往独立常见问题分类检索中心 →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

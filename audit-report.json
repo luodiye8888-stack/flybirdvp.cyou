@@ -1,0 +1,263 @@
+{
+  "html_pages": 51,
+  "articles": 30,
+  "issues": [],
+  "pages": [
+    {
+      "page": "404.html",
+      "chinese_characters": 431,
+      "links": 24
+    },
+    {
+      "page": "about.html",
+      "chinese_characters": 1241,
+      "links": 25
+    },
+    {
+      "page": "faq.html",
+      "chinese_characters": 3575,
+      "links": 25
+    },
+    {
+      "page": "index.html",
+      "chinese_characters": 10990,
+      "links": 38
+    },
+    {
+      "page": "network-test.html",
+      "chinese_characters": 2223,
+      "links": 25
+    },
+    {
+      "page": "privacy.html",
+      "chinese_characters": 1023,
+      "links": 25
+    },
+    {
+      "page": "recommend.html",
+      "chinese_characters": 1392,
+      "links": 54
+    },
+    {
+      "page": "sitemap.html",
+      "chinese_characters": 1776,
+      "links": 58
+    },
+    {
+      "page": "terms.html",
+      "chinese_characters": 1257,
+      "links": 25
+    },
+    {
+      "page": "articles/ai-workflow-proxy-optimization.html",
+      "chinese_characters": 3217,
+      "links": 18
+    },
+    {
+      "page": "articles/airport-pitfalls-overselling.html",
+      "chinese_characters": 3216,
+      "links": 11
+    },
+    {
+      "page": "articles/airport-selection-architecture.html",
+      "chinese_characters": 3455,
+      "links": 11
+    },
+    {
+      "page": "articles/backbone-stability-engineering.html",
+      "chinese_characters": 3034,
+      "links": 12
+    },
+    {
+      "page": "articles/chatgpt-api-web-access-guide.html",
+      "chinese_characters": 3039,
+      "links": 18
+    },
+    {
+      "page": "articles/clash-meta-mihomo-kernel-guide.html",
+      "chinese_characters": 3009,
+      "links": 13
+    },
+    {
+      "page": "articles/clash-yaml-rule-architecture.html",
+      "chinese_characters": 3103,
+      "links": 10
+    },
+    {
+      "page": "articles/cn2-gia-gt-routing-comparison.html",
+      "chinese_characters": 3063,
+      "links": 17
+    },
+    {
+      "page": "articles/cross-border-packet-loss-science.html",
+      "chinese_characters": 3078,
+      "links": 18
+    },
+    {
+      "page": "articles/disney-plus-region-troubleshooting.html",
+      "chinese_characters": 3057,
+      "links": 19
+    },
+    {
+      "page": "articles/dns-leak-fakeip-redirhost-guide.html",
+      "chinese_characters": 3067,
+      "links": 11
+    },
+    {
+      "page": "articles/high-speed-4k-bandwidth-guide.html",
+      "chinese_characters": 3015,
+      "links": 11
+    },
+    {
+      "page": "articles/iepl-ethernet-line-advantages.html",
+      "chinese_characters": 3092,
+      "links": 14
+    },
+    {
+      "page": "articles/index.html",
+      "chinese_characters": 3408,
+      "links": 54
+    },
+    {
+      "page": "articles/iplc-private-line-principles.html",
+      "chinese_characters": 3059,
+      "links": 15
+    },
+    {
+      "page": "articles/lan-sharing-router-gateway-guide.html",
+      "chinese_characters": 3030,
+      "links": 17
+    },
+    {
+      "page": "articles/long-term-airport-benchmark.html",
+      "chinese_characters": 3099,
+      "links": 11
+    },
+    {
+      "page": "articles/modern-proxy-protocols-overview.html",
+      "chinese_characters": 3512,
+      "links": 15
+    },
+    {
+      "page": "articles/multi-region-node-failover-setup.html",
+      "chinese_characters": 3217,
+      "links": 18
+    },
+    {
+      "page": "articles/netflix-native-dns-unlock.html",
+      "chinese_characters": 3254,
+      "links": 18
+    },
+    {
+      "page": "articles/node-latency-vs-bandwidth-choice.html",
+      "chinese_characters": 3052,
+      "links": 14
+    },
+    {
+      "page": "articles/proxy-connection-failure-diagnosis.html",
+      "chinese_characters": 3247,
+      "links": 17
+    },
+    {
+      "page": "articles/shadowrocket-module-rewrite-guide.html",
+      "chinese_characters": 3032,
+      "links": 17
+    },
+    {
+      "page": "articles/sing-box-unified-profile-guide.html",
+      "chinese_characters": 3097,
+      "links": 19
+    },
+    {
+      "page": "articles/streaming-4k-buffering-optimization.html",
+      "chinese_characters": 3019,
+      "links": 18
+    },
+    {
+      "page": "articles/subscription-security-opsec-guide.html",
+      "chinese_characters": 3610,
+      "links": 18
+    },
+    {
+      "page": "articles/trojan-tls-camouflage-mechanics.html",
+      "chinese_characters": 3020,
+      "links": 15
+    },
+    {
+      "page": "articles/tun-mode-vs-system-proxy-guide.html",
+      "chinese_characters": 3025,
+      "links": 17
+    },
+    {
+      "page": "articles/v2ray-core-routing-deep-dive.html",
+      "chinese_characters": 3008,
+      "links": 17
+    },
+    {
+      "page": "articles/vless-xtls-reality-deep-analysis.html",
+      "chinese_characters": 3012,
+      "links": 13
+    },
+    {
+      "page": "articles/vmess-aead-timestamp-mechanism.html",
+      "chinese_characters": 3015,
+      "links": 11
+    },
+    {
+      "page": "downloads/android.html",
+      "chinese_characters": 2851,
+      "links": 11
+    },
+    {
+      "page": "downloads/clash-meta.html",
+      "chinese_characters": 2744,
+      "links": 11
+    },
+    {
+      "page": "downloads/clash.html",
+      "chinese_characters": 2752,
+      "links": 11
+    },
+    {
+      "page": "downloads/index.html",
+      "chinese_characters": 2352,
+      "links": 34
+    },
+    {
+      "page": "downloads/ios.html",
+      "chinese_characters": 2778,
+      "links": 11
+    },
+    {
+      "page": "downloads/macos.html",
+      "chinese_characters": 2627,
+      "links": 11
+    },
+    {
+      "page": "downloads/shadowrocket.html",
+      "chinese_characters": 2874,
+      "links": 11
+    },
+    {
+      "page": "downloads/sing-box.html",
+      "chinese_characters": 2771,
+      "links": 11
+    },
+    {
+      "page": "downloads/v2rayn.html",
+      "chinese_characters": 2947,
+      "links": 11
+    },
+    {
+      "page": "downloads/windows.html",
+      "chinese_characters": 2852,
+      "links": 11
+    },
+    {
+      "page": "wiki/index.html",
+      "chinese_characters": 2146,
+      "links": 10
+    }
+  ],
+  "browser_validation": "Not performed: local browser origin approval declined. Static checks do not verify rendered layouts or interactive behavior."
+}

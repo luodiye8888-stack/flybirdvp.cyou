@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线网络连通性检测 - 六维跨境链路诊断与DNS/TCP/UDP排障工具 | 飞鸟vpn</title>
+  <meta name="description" content="飞鸟vpn免费在线六维网络连通性检测工具：纯浏览器本地实时探测网络跨境限制、运营商SNI流控、设备时钟异常、DoH加密DNS污染、TCP握手延迟与WebRTC UDP穿透状态，附完整修复指南。">
+  <meta name="keywords" content="网络连通性检测,跨境网络诊断,DNS污染测试,运营商SNI阻断检测,WebRTC泄漏检测,TCP握手延迟测试,代理连不上排查">
+  <link rel="canonical" href="https://flybirdvp.cyou/network-test.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟网络技术文库">
+  <meta property="og:title" content="在线网络连通性检测 - 六维跨境链路诊断与DNS/TCP/UDP排障工具 | 飞鸟vpn">
+  <meta property="og:description" content="飞鸟vpn免费在线六维网络连通性检测工具：纯浏览器本地实时探测网络跨境限制、运营商SNI流控、设备时钟异常、DoH加密DNS污染、TCP握手延迟与WebRTC UDP穿透状态，附完整修复指南。">
+  <meta property="og:url" content="https://flybirdvp.cyou/network-test.html">
+  <link rel="icon" type="image/png" href="./assets/img/favicon.png?v=20261204-blue-logo">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./recommend.html">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs">
+      <li><a href="./index.html">首页</a></li>
+      <li>在线网络连通性检测</li>
+    </ol>
+    <h1 class="page-title">网络连通性观察与分步排查工作台</h1>
+    <div class="page-meta">
+      <span>纯浏览器本地端侧探测 · 点击后向测试端点发送普通网页请求</span>
+      <span>网页请求观察 + DNS / TCP / UDP 人工排查指南</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="diag-panel">
+      <div class="diag-top">
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin-bottom:0.25rem;">浏览器网页请求观察面板</h2>
+          <p>点击后检查本站与第三方网页请求；不能自动鉴定运营商限制、DNS污染或UDP能力。</p>
+        </div>
+        <button type="button" id="start-diag-btn" class="btn btn-primary">开始检查网页请求</button>
+      </div>
+      <div class="diag-progress" aria-hidden="true">
+        <div id="diag-progress-bar" class="diag-progress-bar"></div>
+      </div>
+      <div class="grid-3">
+        <div class="diag-card" id="diag-restrict">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">1. 网络是否受到限制</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">观察第三方网页请求，无法读取不透明响应的状态码。</p>
+        </div>
+
+        <div class="diag-card" id="diag-isp">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">2. 运营商是否限制跨境访问</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">不能自动鉴定运营商限制，请对比可信网络并查阅公告。</p>
+        </div>
+
+        <div class="diag-card" id="diag-device">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">3. 设备配置是否异常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">读取浏览器在线标志，不代表完整设备健康检查。</p>
+        </div>
+
+        <div class="diag-card" id="diag-dns">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">4. DNS是否异常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">需系统解析工具与对照网络，无法通过网页直接鉴定。</p>
+        </div>
+
+        <div class="diag-card" id="diag-tcp">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">5. TCP连接是否正常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">本站HTTP请求耗时不等于TCP握手延迟。</p>
+        </div>
+
+        <div class="diag-card" id="diag-udp">
+          <div class="diag-card-head">
+            <strong style="font-size:0.96rem;color:var(--text-main);">6. UDP连接是否正常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);">不采集WebRTC地址，普通网页不能验证通用UDP收发。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-layout" style="padding-top:0.5rem;">
+      <div class="prose"><h2>先理解检测范围</h2><p>本页帮助你缩小排查范围，不会直接判断运营商是否限制跨境访问。浏览器受到安全沙盒约束，无法读取完整路由表、系统DNS配置、代理软件日志，也不能随意建立原始TCP或UDP套接字。因此面板区分自动观察与人工检查，不用一个绿色图标代表设备完全正常。测试结果只反映当前浏览器、当前配置、当前时刻的请求情况，不代表电脑上的全部应用。</p><h2>按钮实际做了什么</h2><p>点击后，页面读取浏览器在线标志，并向本站manifest文件和Google公开轻量端点发起请求。本站响应可以检查HTTP状态；第三方使用不透明响应，只能观察请求是否完成，无法读取状态和正文。请求有六秒超时，耗时包含调度、代理、连接、服务响应等因素，不能作为TCP往返延迟或带宽测速。浏览器可能使用HTTP/3，传输层甚至不一定是TCP。</p><h2>隐私与第三方请求</h2><p>只有点击按钮才开始外部请求，不会自动请求麦克风、位置或摄像头。本站脚本不上传检测报告，不写入账户或持久化记录，不启动WebRTC地址收集。但是接收测试请求的第三方和本站托管商仍可能看到出口IP、请求时间及常规连接信息，并按照各自政策保留日志。若不愿访问第三方端点，可以不点击检测，直接使用下面的本机排查步骤。</p><h2>第一步：建立本地网络基线</h2><p>先暂停其他下载，确认设备能连接可信Wi-Fi或移动数据。尝试访问两个平时正常的普通网站；若所有网站均失败，应先检查路由器、宽带到期、认证门户和系统代理残留。浏览器报告在线通常仅表示存在网络接口，不证明互联网通畅。切换热点后恢复访问是有价值的对照信息，但还不能单凭这一点确定是哪家运营商的问题。</p><h2>第二步：核对设备与代理配置</h2><p>确认系统日期、时间和时区正确，并通过系统设置同步时间。一次只运行一个网络隧道客户端，暂时停用可能接管代理的浏览器扩展，再核对本地监听端口和实际运行程序是否一致。不要为了排查随意关闭防火墙或安全软件。若退出客户端后仍无法联网，检查系统是否残留手动代理；修改前记住原值，以便恢复办公内网所需配置。</p><h2>第三步：如何检查DNS</h2><p>Windows可以在终端执行nslookup example.com；macOS可用系统解析工具或dig。先观察是否返回地址，再对比另一可信网络下同一域名的结果。不同CDN、地域与解析器可能合理返回不同IP，差异本身不是污染证据。错误可能来自本地缓存、代理内置DNS、服务端域名过期或企业策略。更改DNS前记录原设置，且不要把可达一个公共IP地址误当成DoH解析正常。</p><h2>第四步：TCP与网页请求如何区分</h2><p>网页加载成功说明某条应用请求路径可用，并不说明所有端口均畅通。Windows可用Test-NetConnection example.com -Port 443检查特定目标端口；这仍可能和浏览器的代理路径不同。检查时写清目标、端口、是否开启代理与时间，不批量扫描无关主机。TLS证书报错应先确认系统时间和目标域名，不应通过关闭证书校验来获得表面上的成功结果。</p><h2>第五步：UDP为什么需要额外测试</h2><p>网页脚本不能把本机任意UDP收发能力转换成一个可靠结论。即便WebRTC收集到本地候选地址，也不证明候选能与远端通信，更不证明游戏服务器或代理UDP转发可用。实用方法是在服务明确支持的条件下测试一次语音通话或游戏训练场，关注是否能建立连接、持续语音是否断续及网络统计。不要把未检测到候选误写成UDP被运营商封锁。</p><h2>第六步：判断网络策略需要证据</h2><p>某个海外网站超时可能是目标宕机、代理规则、浏览器扩展、服务地区条件或中间网络造成，页面不能自动识别SNI阻断或QoS限速。保留同一设备、相近时段、两个可信网络、同一目标的对比记录，并查阅服务公告。公司、酒店或校园网络可能有管理策略，应向管理员核实，避免把未经确认的限制结论作为购买某种线路的依据。</p><h2>怎样记录一次可复现故障</h2><p>写下发生时段、系统版本、客户端及内核版本、网络类型、目标应用、错误文本和已尝试操作。每次只修改一个因素，修改后重新检查，并保留能恢复的原始配置。分享截图或日志前遮挡邮箱、订阅令牌、UUID、付款信息及完整节点凭据。不要把个人订阅粘贴到公开聊天或不明在线转换器，必要时只向服务方发送最小范围的脱敏日志。</p><h2>从结果走向下一步</h2><p>本站请求正常而第三方未完成时，先检查目标是否可用与分流规则；两者均失败时先回到基础联网与代理端口。只有某个应用失败时优先检查该应用的代理设置、地区支持和账户状态。操作后恢复正常也不等于找到了永久根因，可在另一个时段复测。若需客服协助，提供观察事实和对照条件比直接描述“运营商封了”更有助于快速定位。</p><p>继续阅读：<a href="./faq.html">常见问题</a> · <a href="./downloads/index.html">客户端教程</a> · <a href="./articles/proxy-connection-failure-diagnosis.html">连接失败排查</a></p></div></section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+<script src="./assets/js/network-test.js" defer></script>
+</body>
+</html>

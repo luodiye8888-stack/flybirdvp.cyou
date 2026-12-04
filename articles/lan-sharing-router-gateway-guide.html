@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="详解如何利用桌面端Clash/Sing-box开启Allow-LAN局域网共享或部署旁路由透明网关，为PS5、Switch、Apple TV与智能电视提供零插件高速加速。">
+  <meta name="keywords" content="局域网共享代理,Allow-LAN配置,游戏主机加速,AppleTV分流,旁路由网关">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/lan-sharing-router-gateway-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速", "description": "详解如何利用桌面端Clash/Sing-box开启Allow-LAN局域网共享或部署旁路由透明网关，为PS5、Switch、Apple TV与智能电视提供零插件高速加速。", "keywords": "局域网共享代理,Allow-LAN配置,游戏主机加速,AppleTV分流,旁路由网关", "articleSection": "网络加速知识", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/lan-sharing-router-gateway-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速", "item": "https://flybirdvp.cyou/articles/lan-sharing-router-gateway-guide.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "用Allow-LAN共享给Switch下载完游戏后，平时不开电脑时Switch会断网吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，如果Switch里还填着已关机电脑的代理IP就会连不上网；不加速下载时在Switch互联网设置里把「代理服务器」改回「不启用」即可恢复直连。"}}, {"@type": "Question", "name": "PS5通过HTTP代理下载游戏走的是香港节点好还是日本节点好？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "Apple TV第四代及更新机型可以直接当全屋透明旁路由用吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全可以！tvOS 17及以上系统的Apple TV安装免费官方版Sing-box或Stash后，其A系列芯片性能强劲且待机功耗仅2~3瓦，是极其优雅的静音客厅旁路由方案。"}}, {"@type": "Question", "name": "如何查看自己Windows或Mac电脑当前的局域网IPv4地址？", "acceptedAnswer": {"@type": "Answer", "text": "Windows打开终端输入 `ipconfig` 查看无线局域网或以太网的 `IPv4 地址`（通常形如 `192.168.x.x`）；macOS按住Option键点击顶部菜单栏Wi-Fi图标即可一眼看到本机IP地址。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=网络加速知识">返回分类：网络加速知识</a></li>
+    </ul>
+    <h1 class="page-title">局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速</h1>
+    <div class="page-meta">
+      <span class="tag">网络加速知识</span>
+      <span>专题编号：#28</span>
+      <span>关联词：局域网共享代理 · Allow-LAN配置 · 游戏主机加速 · AppleTV分流 · 旁路由网关</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>从家庭多终端操作系统的封闭度差异切入：在Windows电脑和智能手机上安装代理客户端轻而易举，可当你面对客厅里的索尼PS5、任天堂Switch掌机、LG/三星WebOS原生智能电视、Quest VR头显或是未装海外软件的流媒体盒子时，这些封闭固件系统压根不允许你自行安装第三方代理APK或DMG！此时无需额外花几百元添置专用硬件加速盒，只需巧妙复用你书房电脑客户端自带的「局域网共享（Allow-LAN）」或家庭旁路由网关能力，一分钟就能让全屋客厅设备直接跑上飞鸟vpn的低延迟IEPL专线。</p>
+    </div>
+
+    <section class="module-section" data-module="FAQ">
+  <h2 id="mod-1">高频疑问精讲：关于局域网共享代理与游戏主机电视透明加速的进阶实操问答</h2>
+  <p>围绕「局域网共享代理与游戏主机电视透明加速」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">用Allow-LAN共享给Switch下载完游戏后，平时不开电脑时Switch会断网吗？</button><div class="faq-answer"><p>是的，如果Switch里还填着已关机电脑的代理IP就会连不上网；不加速下载时在Switch互联网设置里把「代理服务器」改回「不启用」即可恢复直连。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">PS5通过HTTP代理下载游戏走的是香港节点好还是日本节点好？</button><div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div></div>
+<div class="faq-item"><button class="faq-question" type="button">Apple TV第四代及更新机型可以直接当全屋透明旁路由用吗？</button><div class="faq-answer"><p>完全可以！tvOS 17及以上系统的Apple TV安装免费官方版Sing-box或Stash后，其A系列芯片性能强劲且待机功耗仅2~3瓦，是极其优雅的静音客厅旁路由方案。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">如何查看自己Windows或Mac电脑当前的局域网IPv4地址？</button><div class="faq-answer"><p>Windows打开终端输入 `ipconfig` 查看无线局域网或以太网的 `IPv4 地址`（通常形如 `192.168.x.x`）；macOS按住Option键点击顶部菜单栏Wi-Fi图标即可一眼看到本机IP地址。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-2">多维横向对比：局域网共享代理与游戏主机电视透明加速主流技术方案优劣势与适用矩阵</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>局域网加速方案</th><th>部署难度与硬件成本</th><th>UDP联机穿透力</th><th>最佳适用终端设备</th></tr></thead><tbody><tr><td>客户端 Allow-LAN 端口共享</td><td>零成本、1分钟配好</td><td>仅限TCP/HTTP下载与网页流媒体</td><td>PS5/Switch满速下游戏、封闭系统电视、备用手机</td></tr>
+<tr><td>Apple TV 原生装 Sing-box</td><td>零额外硬件、遥控器一键开</td><td>原生完整支持TCP+UDP</td><td>Apple TV 4K 客厅影音与旁路由网关一体机</td></tr>
+<tr><td>桌面端 TUN + IP转发旁路由</td><td>零额外硬件、需设静态网关</td><td>支持全协议UDP语音与对战</td><td>Meta Quest VR一体机、无代理选项的智能硬件</td></tr>
+<tr><td>独立 OpenWrt 软路由网关</td><td>需购置软路由小主机（数百元）</td><td>全屋24小时低功耗透明接管</td><td>全屋智能家居与多成员重度跨境家庭</td></tr></tbody></table></div><p>对于绝大多数普通玩家，直接利用现成电脑开 `Allow-LAN` 下游戏 + Apple TV装官方Sing-box看大片，是兼顾零折腾与满血性能的黄金组合。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-3">为何局域网共享代理与游戏主机电视透明加速会直接决定跨境网络的实际体验？</h2>
+  <p>主机游戏玩家与客厅大屏用户长期饱受两大痛点折磨：一是PSN港服/日服商店与Switch eShop直连下载几十GB游戏补丁时速度只有几百KB/s甚至频频报错断线；二是智能电视内置的YouTube与Netflix原生应用无法单独配置订阅链接。</p><p>如果在不了解网络拓扑的情况下乱改主路由器固件，一旦配置失误导致全家Wi-Fi断网，往往引发家庭成员抱怨。因此，因地制宜选择「HTTP/SOCKS端口级共享」还是「TUN/旁路由透明网关共享」至关重要。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./cross-border-packet-loss-science.html">网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-4">核心概念界定：到底什么是局域网共享代理与游戏主机电视透明加速及其技术边界</h2>
+  <p>局域网代理共享按接管深度分为两种经典模式：**模式A（显式HTTP代理共享）** 最为轻量无侵入——开启电脑或手机客户端的 `Allow-LAN` 监听 `0.0.0.0:7897`，在PS5、Switch或电视的Wi-Fi高级设置里手动填入电脑内网IP与7897端口即可跑满游戏商店满速下载。</p><p>**模式B（三层透明网关共享 / 旁路由模式）** 则更为彻底——将开启了TUN转发的Mac/PC或独立OpenWrt软路由作为局域网内特定设备的「默认网关（Gateway）与DNS服务器」，从而连不支持HTTP代理的联机对战UDP包与原生投屏协议也一并透明接管。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-5">典型场景复盘：真实网络环境下局域网共享代理与游戏主机电视透明加速排障与提速实录</h2>
+  <p>一位主机玩家家里办了电信500M宽带，以往在Switch上下载20GB新游数字版预计剩余时间显示高达14个小时，且用手机开热点信号穿墙衰减严重。</p><p>按照上述教程在书房台式机开启Clash `Allow-LAN`、放行Windows防火墙7897入站端口，并将Switch代理指向台式机内网IP接入飞鸟vpn沪日IEPL高速专线（日本eShop CDN节点）后，Switch测速页下载速率直接顶满机器无线网卡硬件极限（约65Mbps），不到四十分钟即完整下完游戏。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./dns-leak-fakeip-redirhost-guide.html">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">高频误区排雷：配置局域网共享代理与游戏主机电视透明加速时最容易踩中的三个隐形陷阱</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>开了Allow-LAN但Windows防火墙公用网络拦死了入站包</strong>：90%的「本机上网正常、局域网其他设备连过来超时」都是因为Windows把家庭Wi-Fi识别成了「公用网络」并静默拦截了局域网入站端口，将网络配置文件改为「专用网络」并放行内核即可秒通。</li>
+<li><strong>路由器开启了「AP隔离 / 客户端隔离」功能</strong>：部分光猫自带Wi-Fi或企业无线AP开启了无线终端互相隔离，禁止同一Wi-Fi下的设备互相访问内网IP，进路由器后台关闭AP隔离即可。</li>
+<li><strong>在大学校园网大内网开了无密码Allow-LAN导致套餐被全楼蹭光</strong>：如果电脑直接插在校园网或大型合租公寓交换机上，开启 `allow-lan` 后务必配置 `authentication` 账号密码或限制 `lan-allowed-ips` 子网范围！</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">下一步行动路线：验证局域网共享代理与游戏主机电视透明加速效果与跨设备协同建议</h2>
+  <p>配置完成后，不妨立即在游戏主机自带的网络测速界面跑一次连接测试，对比开启局域网专线前后的NAT状态与实际Mbps下载数值作为家庭局域网加速基线。用科学透明的分流设计，让家里每一块屏幕都能畅享无界高速网络。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">核心脉络复盘：局域网共享代理与游戏主机电视透明加速关键工程原则与调优要点总结</h2>
+  <p>纵观全文对局域网共享代理与游戏主机电视透明加速的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>利用现成客户端 `Allow-LAN` 配合电脑固定内网IP，零硬件成本激活游戏主机与电视满速下载；</li>
+<li>排障牢记核查「Windows防火墙入站放行」与「路由器关闭AP客户端隔离」两大关键关卡；</li>
+<li>善用 `SRC-IP-CIDR` 源地址分流规则，让书房办公电脑与客厅影音设备各自命中最佳区域专线。</li></ul><p>将上述原则与 <a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/android.html">Android分应用代理教程</a>、<a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a> 与 <a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=网络加速知识" class="btn btn-outline btn-sm">返回「网络加速知识」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./multi-region-node-failover-setup.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>高可用策略组配置实战：利用URL-Test与Fallback打造永不断联的自动容灾节点池</strong>
+      </a>
+      <a href="./streaming-4k-buffering-optimization.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>跨洋流媒体秒开调优：解决YouTube 8K与流媒体高码率缓冲卡顿的链路与MTU设置</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./cross-border-packet-loss-science.html">网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑</a></h3>
+          <div class="card-footer"><a href="./cross-border-packet-loss-science.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./dns-leak-fakeip-redirhost-guide.html">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</a></h3>
+          <div class="card-footer"><a href="./dns-leak-fakeip-redirhost-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+          <div class="card-footer"><a href="./airport-pitfalls-overselling.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  <section><h2>共享前先明确家庭网络权限</h2><p>允许局域网监听只表示其他设备可能连接该端口，不代表所有设备会自动使用代理。HTTP代理通常无法覆盖主机游戏的全部UDP流量，修改网关又涉及路由和DNS。应先选择一种明确支持的共享方式，用单台设备验证，再逐步扩展。不要把开放监听等同于完成旁路由部署。</p><p>访客网络和公共Wi-Fi应维持隔离，不要为了方便把监听地址与端口暴露到互联网。检查防火墙规则，确认只有可信家庭网段能够访问；若工具支持认证，应按项目说明配置。共享之前还须核对服务条款是否允许相应设备数量与使用方式。</p></section></article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

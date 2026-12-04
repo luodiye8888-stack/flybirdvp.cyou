@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="手把手教你编写Sing-box现代化JSON配置文件，打通SRS二进制规则集、无泄漏DNS路由器与跨平台TUN虚拟网卡透明代理工作流。">
+  <meta name="keywords" content="Sing-box教程,JSON配置,TUN透明代理,DNS路由,跨平台内核">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/sing-box-unified-profile-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流", "description": "手把手教你编写Sing-box现代化JSON配置文件，打通SRS二进制规则集、无泄漏DNS路由器与跨平台TUN虚拟网卡透明代理工作流。", "keywords": "Sing-box教程,JSON配置,TUN透明代理,DNS路由,跨平台内核", "articleSection": "Sing-box教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/sing-box-unified-profile-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流", "item": "https://flybirdvp.cyou/articles/sing-box-unified-profile-guide.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "JSON文件少写或多写一个末尾逗号会导致无法启动吗？", "acceptedAnswer": {"@type": "Answer", "text": "会的。标准JSON语法不允许对象最后一个属性后面保留尾随逗号（Trailing Comma），手动编辑后建议用编辑器语法高亮校验括号与逗号闭合。"}}, {"@type": "Question", "name": "TUN堆栈里的 system、gvisor 和 mixed 应该选哪一个？", "acceptedAnswer": {"@type": "Answer", "text": "强烈推荐选 `mixed`：它让高吞吐TCP流量走操作系统原生高性能TCP栈跑满千兆带宽，同时将UDP交由用户态gVisor栈稳定处理NAT穿透。"}}, {"@type": "Question", "name": "远程 .srs 规则集如果断网时无法下载会怎样？", "acceptedAnswer": {"@type": "Answer", "text": "Sing-box首次下载成功后会将二进制规则集持久化缓存在本地磁盘中，后续即使离线启动也会直接读取本地缓存正常分流，不会断网。"}}, {"@type": "Question", "name": "如何在开启TUN的同时保留本地HTTP代理端口供特定插件调用？", "acceptedAnswer": {"@type": "Answer", "text": "只需在 `inbounds` 数组里并列增加一个 `\"type\": \"mixed\", \"listen\": \"127.0.0.1\", \"listen_port\": 7897` 入站对象即可同时兼顾。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Sing-box教程">返回分类：Sing-box教程</a></li>
+    </ul>
+    <h1 class="page-title">Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流</h1>
+    <div class="page-meta">
+      <span class="tag">Sing-box教程</span>
+      <span>专题编号：#10</span>
+      <span>关联词：Sing-box教程 · JSON配置 · TUN透明代理 · DNS路由 · 跨平台内核</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>从底层加密报文特征与系统网络栈开销审视，传统拼凑式代理方案往往在「客户端抓包转换」「外部第三方DNS组件拼接」以及「纯文本十万行规则解析」上消耗了过多CPU周期与运行内存。Sing-box之所以能迅速崛起为横跨iOS、macOS、Android、Windows、Linux及Apple TV的新一代统一代理平台，正是因为它将高性能TUN三层网络栈、分级DNS路由器与高压缩二进制规则引擎原生收敛进了一份严谨自洽的JSON结构之中。</p>
+    </div>
+
+    <section class="module-section" data-module="GUIDE">
+  <h2 id="mod-1">分步实操指南：从零完成Sing-box结构化JSON配置与跨平台TUN透明代理标准化部署与调优</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/ios.html">iOS端安全获取与配置教程</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>获取各终端官方原版Sing-box客户端</strong><p>在苹果外区商店免费安装 Sing-box VT（通用支持iPhone、iPad、Mac与Apple TV），安卓与桌面端下载对应架构官方发行包。</p></li>
+<li class="step-item"><strong>构建包含分级DNS与TUN入站的标准JSON骨架</strong><p>使用现代版本推荐的 `rule_set` 远程二进制引用替代已废弃的旧版内置geo字段，并将TUN堆栈模式设为兼容性最佳的 `mixed`（TCP走系统栈、UDP走gVisor栈）。</p></li>
+<li class="step-item"><strong>配置URLTest与Selector双层策略组</strong><p>在 `outbounds` 中将飞鸟vpn各区域专线汇聚至 `urltest` 自动测速组，再嵌套进顶层 `selector` 手动选择组，兼顾故障自动切换与特定地区锁定需求。</p></li>
+<li class="step-item"><strong>开启auto_detect_interface防范路由死循环</strong><p>在 `route` 块中务必声明 `"auto_detect_interface": true`，让出站专线套接字自动绑定至真实物理网卡，避免代理流量被自己的TUN虚拟网卡二次捕获造成无限环路。</p></li></ol><p>下方展示一份遵循最新Sing-box现代语法规范（无废弃字段、原生集成SRS规则集与防泄漏DNS）的跨平台核心JSON模板：</p><pre><code>{
+  &quot;log&quot;: { &quot;level&quot;: &quot;info&quot;, &quot;timestamp&quot;: true },
+  &quot;dns&quot;: {
+    &quot;servers&quot;: [
+      { &quot;tag&quot;: &quot;dns-remote&quot;, &quot;address&quot;: &quot;https://1.1.1.1/dns-query&quot;, &quot;detour&quot;: &quot;proxy-select&quot; },
+      { &quot;tag&quot;: &quot;dns-local&quot;, &quot;address&quot;: &quot;https://223.5.5.5/dns-query&quot;, &quot;detour&quot;: &quot;direct-out&quot; }
+    ],
+    &quot;rules&quot;: [
+      { &quot;rule_set&quot;: &quot;geosite-cn&quot;, &quot;server&quot;: &quot;dns-local&quot; }
+    ],
+    &quot;final&quot;: &quot;dns-remote&quot;,
+    &quot;strategy&quot;: &quot;ipv4_only&quot;
+  },
+  &quot;inbounds&quot;: [
+    {
+      &quot;type&quot;: &quot;tun&quot;,
+      &quot;tag&quot;: &quot;tun-in&quot;,
+      &quot;address&quot;: [&quot;172.19.0.1/30&quot;],
+      &quot;auto_route&quot;: true,
+      &quot;strict_route&quot;: true,
+      &quot;stack&quot;: &quot;mixed&quot;
+    }
+  ],
+  &quot;route&quot;: {
+    &quot;rules&quot;: [
+      { &quot;action&quot;: &quot;sniff&quot; },
+      { &quot;protocol&quot;: &quot;dns&quot;, &quot;action&quot;: &quot;hijack-dns&quot; },
+      { &quot;ip_is_private&quot;: true, &quot;outbound&quot;: &quot;direct-out&quot; },
+      { &quot;rule_set&quot;: [&quot;geosite-cn&quot;, &quot;geoip-cn&quot;], &quot;outbound&quot;: &quot;direct-out&quot; }
+    ],
+    &quot;rule_set&quot;: [
+      { &quot;tag&quot;: &quot;geosite-cn&quot;, &quot;type&quot;: &quot;remote&quot;, &quot;format&quot;: &quot;binary&quot;, &quot;url&quot;: &quot;https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs&quot;, &quot;download_detour&quot;: &quot;proxy-select&quot; },
+      { &quot;tag&quot;: &quot;geoip-cn&quot;, &quot;type&quot;: &quot;remote&quot;, &quot;format&quot;: &quot;binary&quot;, &quot;url&quot;: &quot;https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs&quot;, &quot;download_detour&quot;: &quot;proxy-select&quot; }
+    ],
+    &quot;final&quot;: &quot;proxy-select&quot;,
+    &quot;auto_detect_interface&quot;: true
+  }
+}</code></pre><p>注意 `"strategy": "ipv4_only"` 与 `"download_detour": "proxy-select"` 两个关键细节：前者规避了国内双栈宽带下IPv6绕行导致的连接缓慢，后者确保首次及日常更新远程 `.srs` 二进制规则文件时直接穿过高速专线秒级下载。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-2">核心概念界定：到底什么是Sing-box结构化JSON配置与跨平台TUN透明代理及其技术边界</h2>
+  <p>Sing-box统一配置（Unified Profile）围绕五大顶层JSON对象构建：`log` 管控运行日志级别，`dns` 定义多上游解析器与分流查询策略，`inbounds` 声明本地TUN虚拟网卡或Mixed端口入站，`outbounds` 组织专线节点与自动测速选择器，`route` 则挂载 `.srs` 二进制规则集执行流量与DNS联动调度。</p><p>其中 `.srs`（Sing-box Rule-Set）是编译后的紧凑二进制结构，相比旧式GeoSite大文件体积缩小逾70%，加载耗时缩短至毫秒级，彻底解决了移动设备后台驻留稳定性难题。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>维度指标</th><th>Sing-box (JSON + SRS)</th><th>传统文本规则客户端</th><th>软路由全局透明网关</th></tr></thead><tbody><tr><td>跨平台一致性</td><td>一套配置通吃手机/电脑/Apple TV</td><td>各系统软件语法互不兼容</td><td>仅限家庭局域网内生效</td></tr>
+<tr><td>运行内存占用</td><td>极低（18MB~35MB，iOS零闪退）</td><td>中等偏高（纯文本解析耗内存）</td><td>依赖软路由硬件配置</td></tr>
+<tr><td>TUN与UDP原生度</td><td>内置mixed混合栈，游戏语音顺畅</td><td>部分依赖外部桥接组件</td><td>TProxy配置不当易丢UDP包</td></tr>
+<tr><td>排错透明度</td><td>结构化日志精确到字段行号</td><td>YAML缩进空格敏感易出错</td><td>牵一发动全身，断网影响全家</td></tr></tbody></table></div><p>对于追求现代架构美感、跨设备统一维护与移动端极致长续航的用户而言，Sing-box无疑是极具前瞻性的主力选择。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-3">高频疑问精讲：关于Sing-box结构化JSON配置与跨平台TUN透明代理的进阶实操问答</h2>
+  <p>围绕「Sing-box结构化JSON配置与跨平台TUN透明代理」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">JSON文件少写或多写一个末尾逗号会导致无法启动吗？</button><div class="faq-answer"><p>会的。标准JSON语法不允许对象最后一个属性后面保留尾随逗号（Trailing Comma），手动编辑后建议用编辑器语法高亮校验括号与逗号闭合。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">TUN堆栈里的 system、gvisor 和 mixed 应该选哪一个？</button><div class="faq-answer"><p>强烈推荐选 `mixed`：它让高吞吐TCP流量走操作系统原生高性能TCP栈跑满千兆带宽，同时将UDP交由用户态gVisor栈稳定处理NAT穿透。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">远程 .srs 规则集如果断网时无法下载会怎样？</button><div class="faq-answer"><p>Sing-box首次下载成功后会将二进制规则集持久化缓存在本地磁盘中，后续即使离线启动也会直接读取本地缓存正常分流，不会断网。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">如何在开启TUN的同时保留本地HTTP代理端口供特定插件调用？</button><div class="faq-answer"><p>只需在 `inbounds` 数组里并列增加一个 `&quot;type&quot;: &quot;mixed&quot;, &quot;listen&quot;: &quot;127.0.0.1&quot;, &quot;listen_port&quot;: 7897` 入站对象即可同时兼顾。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-4">运行机制透视：Sing-box结构化JSON配置与跨平台TUN透明代理在数据包层面的完整工作流</h2>
+  <p>当你在任意平台启用Sing-box的 `tun` 入站并设置 `"auto_route": true` 时，内核会自动在操作系统底层注册高性能虚拟网络接口并注入全局路由表，无缝捕获所有应用程序发出的IPv4/IPv6报文。</p><p>针对最棘手的DNS泄漏问题，Sing-box通过 `route.rules` 中的 `"action": "hijack-dns"` 拦截系统53端口请求转交内部DNS模块：匹配 `geosite-cn` 的域名直接经国内加密DoH解析，其余海外域名则通过专线隧道交由远端无污染DNS解析（或启用FakeIP瞬时映射），形成严丝合缝的闭环。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-5">高频误区排雷：配置Sing-box结构化JSON配置与跨平台TUN透明代理时最容易踩中的三个隐形陷阱</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>照搬过时的旧版JSON模板触发弃用报错</strong>：Sing-box新版已移除早期 `geosite:` 字符串直写及旧式特殊出站写法，遇到启动报错应第一时间点开Logs页签按行号更新为 `action` 与 `rule_set` 语法。</li>
+<li><strong>DNS服务器漏写直连detour引发解析死锁</strong>：如果负责解析专线入口域名的本地DNS本身又依赖代理出站，启动瞬间便会陷入「鸡生蛋蛋生鸡」的解析死锁，务必确保国内DNS绑定 `direct-out` 直连。</li>
+<li><strong>Windows未以管理员权限启动TUN入站</strong>：在Windows桌面端直接运行包含 `tun` 入站的配置时，必须授予管理员权限以创建Wintun适配器，否则会报权限拒绝错误。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-6">典型场景复盘：真实网络环境下Sing-box结构化JSON配置与跨平台TUN透明代理排障与提速实录</h2>
+  <p>一位同时使用MacBook Pro、iPhone与客厅Apple TV的影视后期创作者，此前需要在软路由上维护复杂的透明网关插件，一旦家里路由器重启或规则更新卡死，全家人连国内电视直播都会中断。</p><p>迁移至Sing-box全生态方案并同步导入飞鸟vpn专属JSON订阅后，三台终端各自独立按需运行：Apple TV内存常驻仅18MB即可秒播奈飞4K杜比视界，MacBook终端拉取海外源码无需配置环境变量，家庭主路由器彻底回归零负担稳定直连。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">核心脉络复盘：Sing-box结构化JSON配置与跨平台TUN透明代理关键工程原则与调优要点总结</h2>
+  <p>纵观全文对Sing-box结构化JSON配置与跨平台TUN透明代理的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>依托结构化JSON将分级加密DNS、混合栈TUN虚拟网卡与出站策略收敛于统一管道；</li>
+<li>全面采用 `.srs` 远程二进制规则集取代臃肿纯文本列表，兼顾毫秒级启动与iOS沙盒超低内存开销；</li>
+<li>严守DNS直连解耦与 `auto_detect_interface` 物理网卡绑定准则，从根源杜绝解析死锁和路由环路。</li></ul><p>将上述原则与 <a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">下一步行动路线：验证Sing-box结构化JSON配置与跨平台TUN透明代理效果与跨设备协同建议</h2>
+  <p>掌握了Sing-box的统一配置逻辑后，不妨将其与本站机场百科中的协议选型矩阵及各平台客户端手册串联起来阅读：遇到本地异常先查Logs与六维连通性检测，遇到区域限制则细化 `rule_set` 分组，逐步搭建起完全自主可控的高可靠跨境网络工具体系。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/android.html">Android分应用代理教程</a>、<a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a> 与 <a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Sing-box教程" class="btn btn-outline btn-sm">返回「Sing-box教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./v2ray-core-routing-deep-dive.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎</strong>
+      </a>
+      <a href="./node-latency-vs-bandwidth-choice.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>节点选择指南：低延迟与高带宽不可兼得时，不同业务场景该如何精准选点</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+          <div class="card-footer"><a href="./airport-pitfalls-overselling.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./backbone-stability-engineering.html">机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制</a></h3>
+          <div class="card-footer"><a href="./backbone-stability-engineering.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./high-speed-4k-bandwidth-guide.html">高速机场推荐与大带宽调优：跑满千兆宽带所需的TCP窗口与协议栈参数</a></h3>
+          <div class="card-footer"><a href="./high-speed-4k-bandwidth-guide.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  <section><h2>阅读迁移记录比复制旧模板更可靠</h2><p>sing-box不同版本之间可能调整配置字段，配置能否启动应由目标版本的检查结果确认。复制网络示例前先核对发布日期和适用版本，再使用官方文档定位报错字段。不要为了保留过时模板而长期忽略安全更新；也不要直接删除未知字段，直到错误消失却改变了路由行为。</p></section></article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

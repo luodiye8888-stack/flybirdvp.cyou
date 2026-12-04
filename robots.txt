@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://flybirdvp.cyou/sitemap.xml

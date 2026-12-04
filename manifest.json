@@ -1,0 +1,16 @@
+{
+  "name": "飞鸟vpn网络知识库",
+  "short_name": "飞鸟vpn",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f6f0ff",
+  "theme_color": "#7028df",
+  "icons": [
+    {
+      "src": "/assets/img/favicon.png?v=20261204-blue-logo",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

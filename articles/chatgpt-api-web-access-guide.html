@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="站在跨境网络运维视角解析OpenAI账号风控、403拦截、频繁人机验证与流式输出中断根源，手把手构建纯净低延迟的ChatGPT与API分流架构。">
+  <meta name="keywords" content="ChatGPT访问指南,OpenAI风控规避,干净IP节点,API代理分流,稳定对话">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/chatgpt-api-web-access-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构", "description": "站在跨境网络运维视角解析OpenAI账号风控、403拦截、频繁人机验证与流式输出中断根源，手把手构建纯净低延迟的ChatGPT与API分流架构。", "keywords": "ChatGPT访问指南,OpenAI风控规避,干净IP节点,API代理分流,稳定对话", "articleSection": "ChatGPT访问指南", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/chatgpt-api-web-access-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构", "item": "https://flybirdvp.cyou/articles/chatgpt-api-web-access-guide.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么网页版能正常对话，但iPhone上的ChatGPT官方App提示无法登录？", "acceptedAnswer": {"@type": "Answer", "text": "官方iOS与Android客户端依赖系统底层安全证明（App Attest / Play Integrity）及完整的QUIC/TLS链路，请确保手机使用正版系统、关闭MITM抓包并将AI策略组锁定在美/日原生节点。"}}, {"@type": "Question", "name": "什么是社区常说的「IP不干净导致大模型降智」？", "acceptedAnswer": {"@type": "Answer", "text": "本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。"}}, {"@type": "Question", "name": "调用 `api.openai.com` 接口会检查国内信用卡或浏览器指纹吗？", "acceptedAnswer": {"@type": "Answer", "text": "API接口采用Bearer Token密钥鉴权，比网页端风控宽松得多，但依然严禁从不支持地区直连，保持走美西或日本稳定节点即可高并发调用。"}}, {"@type": "Question", "name": "除了OpenAI外，Claude与Gemini也能共用这个AI生产力固定组吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全可以！把 `claude.ai`、`anthropic.com` 与 `gemini.google.com` 一并划入美西或新加坡/日本洁净分组，一套策略即可通吃三大主流大模型。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=ChatGPT访问指南">返回分类：ChatGPT访问指南</a></li>
+    </ul>
+    <h1 class="page-title">ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构</h1>
+    <div class="page-meta">
+      <span class="tag">ChatGPT访问指南</span>
+      <span>专题编号：#17</span>
+      <span>关联词：ChatGPT访问指南 · OpenAI风控规避 · 干净IP节点 · API代理分流 · 稳定对话</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>站在跨境网络链路运维工程师的视角审视大模型交互流量：访问ChatGPT网页端或调用OpenAI API，对带宽吞吐量的要求其实微乎其微（每秒文本流仅数KB），但它对「出口IP欺诈风险评分（Fraud Score）」「长连接SSE流式稳定性」以及「TLS浏览器指纹真实度」却有着近乎苛刻的审计门槛。弄明白这三项风控指标，就能彻底告别烦人的403 Access Denied、无限Cloudflare盾转圈以及回答输出到一半报Network Error的窘境。</p>
+    </div>
+
+    <section class="module-section" data-module="GUIDE">
+  <h2 id="mod-1">落地配置教程：四步打通ChatGPT稳定访问与防风控专属分流架构完整最佳实践</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>建立独立于主力节点的AI专用Select策略组</strong><p>切勿让ChatGPT跟随香港主力组或自动测速组乱跳！在客户端策略面板找到「AI专用 / OpenAI」分组，手动固定选定一台「日本东京原生」「新加坡原生」或「美西圣何塞原生」专线节点。</p></li>
+<li class="step-item"><strong>完整覆盖新旧主域名与静态资源子域名</strong><p>OpenAI已完成从旧子域向 `chatgpt.com` 主域名的迁移，务必确认本地分流规则同时包含 `chatgpt.com`、`openai.com`、`oaistatic.com`、`oaiusercontent.com` 以及 `auth0.com` 登录鉴权域。</p></li>
+<li class="step-item"><strong>开启客户端uTLS浏览器指纹伪装消除机器特征</strong><p>在Clash Meta配置中加入 `global-client-fingerprint: chrome`（或在Sing-box出站TLS块启用 `utls: chrome`），大幅降低Cloudflare人机验证盾拦截概率。</p></li>
+<li class="step-item"><strong>为本地Python/Node.js代码调用配置显式代理端口</strong><p>开发调试OpenAI SDK时，在终端环境变量或SDK客户端初始化参数中显式传入本地混合端口 `http://127.0.0.1:7897`（或直接开启TUN模式），确保API密钥请求稳定走AI洁净通道。</p></li></ol>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-2">底层原理解析：ChatGPT稳定访问与防风控专属分流架构是如何协同内核与专线运转的</h2>
+  <p>当你按下回车发送Prompt提示词后，服务端并非等整篇长文生成完毕才一次性返回，而是建立一条持续数十秒乃至数分钟的HTTP/2 SSE（Server-Sent Events）流式管道，逐Token实时推送文本块。如果在生成期间底层公网线路发生连续重传丢包或策略组自动测速切换了节点IP，SSE长连接便会当场断裂并抛出红色 `network error`。</p><p>通过在客户端（如Clash Meta或Sing-box）中为AI策略组关闭自动轮询跳变、启用 `chrome` uTLS客户端指纹模拟，并接驳飞鸟vpn专为AI生产力优化的洁净出口专线，每一次握手在Cloudflare防护网关眼中都与当地正常家庭办公电脑毫无二致。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-3">工程级参考模板：ChatGPT稳定访问与防风控专属分流架构标准配置文件与字段详解</h2>
+  <p>下方提供一份兼顾网页端重度对话、移动端官方App语音及后端API开发的 Clash Meta 专属AI分流与防风控配置示例：</p><pre><code>global-client-fingerprint: chrome
+
+proxy-groups:
+  - name: &quot;🤖 AI生产力固定组&quot;
+    type: select
+    proxies:
+      - &quot;日本-东京原生AI专线-01&quot;
+      - &quot;美国-圣何塞GIA洁净原生-01&quot;
+      - &quot;新加坡-IEPL原生AI-02&quot;
+
+rules:
+  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI生产力固定组
+  - DOMAIN-SUFFIX,openai.com,🤖 AI生产力固定组
+  - DOMAIN-SUFFIX,oaistatic.com,🤖 AI生产力固定组
+  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI生产力固定组
+  - DOMAIN-KEYWORD,openai,🤖 AI生产力固定组
+  - DOMAIN-SUFFIX,identrust.com,🤖 AI生产力固定组</code></pre><p>这种「日常浏览继续走25ms香港节点保持全网最快响应 + AI流量单独精准切往42ms日本/美西洁净节点」的双轨分流法，是资深工程师公认的最佳实践。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-4">疑难问题速查：ChatGPT稳定访问与防风控专属分流架构日常使用中的典型困惑解答</h2>
+  <p>围绕「ChatGPT稳定访问与防风控专属分流架构」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">为什么网页版能正常对话，但iPhone上的ChatGPT官方App提示无法登录？</button><div class="faq-answer"><p>官方iOS与Android客户端依赖系统底层安全证明（App Attest / Play Integrity）及完整的QUIC/TLS链路，请确保手机使用正版系统、关闭MITM抓包并将AI策略组锁定在美/日原生节点。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">什么是社区常说的「IP不干净导致大模型降智」？</button><div class="faq-answer">本站合作入口前往FlyV。请先核对服务方当前文档、真实价格、退款政策及客户端要求；本站未核实第三方订阅支持，不承诺可导入Clash或Shadowrocket。通用工具教程仅适用于明确提供兼容配置的服务。</div></div>
+<div class="faq-item"><button class="faq-question" type="button">调用 `api.openai.com` 接口会检查国内信用卡或浏览器指纹吗？</button><div class="faq-answer"><p>API接口采用Bearer Token密钥鉴权，比网页端风控宽松得多，但依然严禁从不支持地区直连，保持走美西或日本稳定节点即可高并发调用。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">除了OpenAI外，Claude与Gemini也能共用这个AI生产力固定组吗？</button><div class="faq-answer"><p>完全可以！把 `claude.ai`、`anthropic.com` 与 `gemini.google.com` 一并划入美西或新加坡/日本洁净分组，一套策略即可通吃三大主流大模型。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-5">深层动因剖析：ChatGPT稳定访问与防风控专属分流架构背后的链路瓶颈与痛点根源</h2>
+  <p>大模型服务商之所以部署重重网关防线，一方面是为了执行严格的地区合规服务边界（例如中国内地及香港特别行政区均不在OpenAI官方支持地区列表内，使用香港节点直连必然遭到拦截）；另一方面则是为了抵御自动化黑产脚本批量撞库与恶意算力滥用。</p><p>当成百上千人挤在同一个廉价公网机房IP上高频刷接口，或者客户端采用容易被Cloudflare WAF识别的陈旧TLS握手特征时，轻则每次提问都弹出繁琐的人机拼图验证、触发模型回复质量下降（俗称被降智），重则直接导致账号被系统误判清退。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">避坑核查清单：导致ChatGPT稳定访问与防风控专属分流架构失效的典型错误操作剖析</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>误选香港节点访问OpenAI服务</strong>：由于官方区域合规政策未覆盖香港，任何未经特殊后端解锁的纯香港IP访问OpenAI都会直接提示 Unsupported Country，切至日/新/美节点即可秒解。</li>
+<li><strong>一天之内在美、日、欧十几个国家节点间频繁横跳</strong>：同一个Plus会员账号在几分钟内跨半个地球切换登录IP极易触发异地盗号保护与风控审查，选定一个顺手的地区后长期固定使用最安全。</li>
+<li><strong>浏览器无痕模式叠加激进指纹随机化插件</strong>：故意篡改Canvas/User-Agent的防指纹浏览器插件反而会被Cloudflare判定为高危爬虫机器人，使用原版干净的Chrome或Edge配合纯净IP通过率最高。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">全局要点凝练：构建高可靠ChatGPT稳定访问与防风控专属分流架构体系的黄金法则</h2>
+  <p>纵观全文对ChatGPT稳定访问与防风控专属分流架构的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>将AI业务从默认主节点中彻底剥离，建立固定锁定美、日、新纯净出口的独立Select策略组；</li>
+<li>完整纳管 `chatgpt.com`、`openai.com` 与 `oaistatic.com` 等全部前后端域名，杜绝会话跨区撕裂；</li>
+<li>配合IEPL/GIA低丢包（仍须实际测量）专线与uTLS浏览器指纹伪装，守护长文本SSE流式输出不断连。</li></ul><div class="table-wrap"><table class="data-table"><thead><tr><th>AI访问出口地区</th><th>平均握手延迟(RTT)</th><th>账号风控安全度</th><th>推荐业务场景</th></tr></thead><tbody><tr><td>美国西海岸原生专线</td><td>125ms ~ 145ms</td><td>★★★★★ 原生大本营最稳</td><td>Plus/Pro会员账单绑定、API生产调用、深度推理</td></tr>
+<tr><td>日本东京原生专线</td><td>38ms ~ 52ms</td><td>★★★★★ 纯净度高且极快</td><td>实时语音对话（Voice Mode）、日常高频代码辅助</td></tr>
+<tr><td>新加坡原生专线</td><td>52ms ~ 68ms</td><td>★★★★☆ 稳定可靠</td><td>华南用户低延迟综合AI与办公协同</td></tr>
+<tr><td>香港常规节点（无内网转发）</td><td>20ms ~ 30ms</td><td>✕ 官方未开放区域限制</td><td>用于日常网页加速，勿放入OpenAI分组</td></tr></tbody></table></div><p>若你经常使用移动端实时高级语音对话功能，日本东京原生专线凭借40ms级的极低往返延迟能带来接近真人面对面交流的响应速度。</p><p>将上述原则与 <a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">延伸实践指南：完成ChatGPT稳定访问与防风控专属分流架构后的本地自检与进阶路径</h2>
+  <p>在跨设备协同层面，建议在主力电脑、随身平板与智能手机的客户端中统一采用相同的国家地区作为AI专属出口（例如全设备统一固定日本或美西专线），不仅能让云端对话历史瞬时同步，更能将账号长期安全系数提升至最高水准。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a>、<a href="../downloads/macos.html">MacOS客户端配置手册</a> 与 <a href="../downloads/clash.html">Clash规则分流核心教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=ChatGPT访问指南" class="btn btn-outline btn-sm">返回「ChatGPT访问指南」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./disney-plus-region-troubleshooting.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Disney+解锁全攻略：解决错误代码与区域跳区的节点纯净度及分流策略调优</strong>
+      </a>
+      <a href="./ai-workflow-proxy-optimization.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>AI工具网络优化：Claude、Cursor与云端大模型IDE低延迟长连接配置实践</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+          <div class="card-footer"><a href="./airport-pitfalls-overselling.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./backbone-stability-engineering.html">机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制</a></h3>
+          <div class="card-footer"><a href="./backbone-stability-engineering.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./high-speed-4k-bandwidth-guide.html">高速机场推荐与大带宽调优：跑满千兆宽带所需的TCP窗口与协议栈参数</a></h3>
+          <div class="card-footer"><a href="./high-speed-4k-bandwidth-guide.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

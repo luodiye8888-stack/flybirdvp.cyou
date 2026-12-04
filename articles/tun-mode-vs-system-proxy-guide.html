@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="通过三组自检问题深度剖析系统代理（System Proxy）与TUN虚拟网卡三层透明代理的底层差异，详解为何终端命令行、UWP应用与游戏加速必须启用TUN模式。">
+  <meta name="keywords" content="TUN虚拟网卡,系统代理区别,终端命令行代理,全局流量接管,网卡路由表">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/tun-mode-vs-system-proxy-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式", "description": "通过三组自检问题深度剖析系统代理（System Proxy）与TUN虚拟网卡三层透明代理的底层差异，详解为何终端命令行、UWP应用与游戏加速必须启用TUN模式。", "keywords": "TUN虚拟网卡,系统代理区别,终端命令行代理,全局流量接管,网卡路由表", "articleSection": "Clash配置教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/tun-mode-vs-system-proxy-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式", "item": "https://flybirdvp.cyou/articles/tun-mode-vs-system-proxy-guide.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "把「系统代理」和「TUN模式」两个开关同时都打开会有副作用吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全没有负面冲突，甚至很多资深用户长期双开：遵守系统代理的浏览器直接走本地端口省去一次虚拟网卡封装，不遵守系统代理的终端与游戏则自动落入TUN网卡兜底，配合天衣无缝。"}}, {"@type": "Question", "name": "开启TUN模式会让电脑玩国内游戏（如国服无畏契约、英雄联盟）延迟变高吗？", "acceptedAnswer": {"@type": "Answer", "text": "只要你的客户端处于「规则（Rule）」模式且国内游戏IP命中 `GEOIP,CN,DIRECT`，数据包经微秒级路由判断后直接从物理网卡发出，实测延迟波动小于0.5ms；但若是带有严苛内核级反作弊驱动的竞技游戏，稳妥起见开局前可暂时关闭TUN避免反作弊误判虚拟驱动。"}}, {"@type": "Question", "name": "为什么Windows网络连接面板里多出了一个名为 Meta 或 Mihomo 的适配器？", "acceptedAnswer": {"@type": "Answer", "text": "这正是TUN模式动态创建的Wintun高性能虚拟网络适配器，请勿在控制面板手动禁用或给它乱填固定IP地址，交由客户端自动托管即可。"}}, {"@type": "Question", "name": "macOS开启TUN增强模式比普通模式多耗电吗？", "acceptedAnswer": {"@type": "Answer", "text": "得益于macOS原生 `utun` 内核接口极高的转发效率，日常待机与浏览网页的额外功耗几乎不可感知。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Clash配置教程">返回分类：Clash配置教程</a></li>
+    </ul>
+    <h1 class="page-title">系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式</h1>
+    <div class="page-meta">
+      <span class="tag">Clash配置教程</span>
+      <span>专题编号：#26</span>
+      <span>关联词：TUN虚拟网卡 · 系统代理区别 · 终端命令行代理 · 全局流量接管 · 网卡路由表</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>先思考三个在桌面端极度普遍却常让人一头雾水的现象：为什么在客户端打开「系统代理」后，Chrome浏览器访问GitHub飞快，而旁边的PowerShell终端执行 `git clone` 却依然龟速超时？为什么Telegram桌面版或Discord语音不手动填SOCKS5端口就连不上？为什么微软商店（Microsoft Store）甚至一开系统代理反而直接提示无网络连接？答案只有一个——「系统代理」从来就不是真正的全局网卡接管，而只是一份君子协定；真正工作在操作系统网络层、不挑应用的终极形态，是 **TUN虚拟网卡模式**。</p>
+    </div>
+
+    <section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-1">多维横向对比：TUN虚拟网卡模式与传统系统代理机制深度对比主流技术方案优劣势与适用矩阵</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>核心对比维度</th><th>系统代理 (System Proxy)</th><th>TUN虚拟网卡模式 (Mixed栈)</th><th>手动命令行环境变量</th></tr></thead><tbody><tr><td>工作网络层级</td><td>应用层（HTTP/SOCKS协商）</td><td>网络层（L3虚拟IP网卡全局路由）</td><td>仅限支持读取变量的单个终端进程</td></tr>
+<tr><td>UDP流量转发支持</td><td>不支持（HTTP代理无法转原生UDP）</td><td>原生完整支持（游戏联机/语音通话必备）</td><td>基本不支持</td></tr>
+<tr><td>管理员权限要求</td><td>无需管理员权限，普通用户即开</td><td>首次安装Service守护需管理员授权</td><td>无需权限</td></tr>
+<tr><td>应用覆盖无死角程度</td><td>仅浏览器与少数规范软件（约50%）</td><td>全机所有软件、CLI与子系统（近100%）</td><td>极窄（每次新开窗口需重设）</td></tr></tbody></table></div><p>一句话总结选型口诀：纯看网页开系统代理够用省心；敲终端、用AI编辑器、聊语音、打外服游戏必开TUN模式。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-2">运行机制透视：TUN虚拟网卡模式与传统系统代理机制深度对比在数据包层面的完整工作流</h2>
+  <p>当TUN模式处于激活态时，无论电脑上哪个exe程序、哪个终端脚本发起TCP或UDP数据包，只要目标IP不属于本地局域网豁免段，操作系统内核都会在网卡路由阶段将其无感导入虚拟TUN网卡。客户端内核随即接手重组数据流，结合DNS劫持（`dns-hijack`）与域名嗅探（`sniffer`），严格按照你设定的Clash/Sing-box规则表分流：国内IP原路从物理网卡直出，海外流量加密送入飞鸟vpn高速专线！</p><p>至于前文提到的微软商店UWP断网问题，则是因为Windows为沙盒应用设计了严苛的「本地回环隔离（AppContainer Loopback Exemption）」——禁止UWP连接本机 `127.0.0.1` 系统代理端口；而走三层路由表的TUN虚拟网卡或执行UWP回环豁免后，这一限制便迎刃而解。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-3">高频疑问精讲：关于TUN虚拟网卡模式与传统系统代理机制深度对比的进阶实操问答</h2>
+  <p>围绕「TUN虚拟网卡模式与传统系统代理机制深度对比」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">把「系统代理」和「TUN模式」两个开关同时都打开会有副作用吗？</button><div class="faq-answer"><p>完全没有负面冲突，甚至很多资深用户长期双开：遵守系统代理的浏览器直接走本地端口省去一次虚拟网卡封装，不遵守系统代理的终端与游戏则自动落入TUN网卡兜底，配合天衣无缝。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">开启TUN模式会让电脑玩国内游戏（如国服无畏契约、英雄联盟）延迟变高吗？</button><div class="faq-answer"><p>只要你的客户端处于「规则（Rule）」模式且国内游戏IP命中 `GEOIP,CN,DIRECT`，数据包经微秒级路由判断后直接从物理网卡发出，实测延迟波动小于0.5ms；但若是带有严苛内核级反作弊驱动的竞技游戏，稳妥起见开局前可暂时关闭TUN避免反作弊误判虚拟驱动。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">为什么Windows网络连接面板里多出了一个名为 Meta 或 Mihomo 的适配器？</button><div class="faq-answer"><p>这正是TUN模式动态创建的Wintun高性能虚拟网络适配器，请勿在控制面板手动禁用或给它乱填固定IP地址，交由客户端自动托管即可。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">macOS开启TUN增强模式比普通模式多耗电吗？</button><div class="faq-answer"><p>得益于macOS原生 `utun` 内核接口极高的转发效率，日常待机与浏览网页的额外功耗几乎不可感知。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-4">真实配置范例：可直接复用的TUN虚拟网卡模式与传统系统代理机制深度对比代码片段与参数注释</h2>
+  <p>以下为在 Clash Meta (Mihomo) 中兼顾千兆吞吐、防DNS泄漏与局域网内网豁免的黄金级 `tun` 模块YAML配置示例：</p><pre><code>dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver:
+    - https://223.5.5.5/dns-query
+
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  exclude-address:
+    - 192.168.0.0/16
+    - 10.0.0.0/8
+    - 172.16.0.0/12</code></pre><p>注意看 `dns.enable: true` 与 `fake-ip` 是TUN模式顺畅运行的灵魂搭档：若未开启内部DNS接管而单开TUN，操作系统的DNS查询包很容易在网卡间迷路导致所有网页解析失败。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-5">典型场景复盘：真实网络环境下TUN虚拟网卡模式与传统系统代理机制深度对比排障与提速实录</h2>
+  <p>一位独立游戏开发者每天既要在Unity引擎里拉取海外Asset Store资源包，又要在终端用 `npm` 和 `cargo` 构建依赖，还需开Discord与海外美术外包实时语音。以前仅开系统代理时，他不得不给五个软件分别手写五套不同的代理参数，稍换个端口全线崩溃。</p><p>切换为Service守护下的 `Mixed TUN` 模式并接入飞鸟vpn低抖动IEPL专线后，他删掉了所有零散的终端环境变量与软件内代理配置：Unity资源拉取满速跑满60MB/s，Discord UDP语音延迟恒定32ms零电流麦，国内企业微信与内网Git服务器同时保持毫秒级本地直连。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-6">分步实操指南：从零完成TUN虚拟网卡模式与传统系统代理机制深度对比标准化部署与调优</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>安装客户端后台服务模式（Service Mode）免除重复提权</strong><p>在Windows端Clash Verge Rev或Mihomo Party设置中点击安装「服务模式」（macOS端点击授权安装系统辅助程序），使客户端获得管理虚拟网卡与路由表的底层权限，以后日常开关TUN无需再弹管理员确认框。</p></li>
+<li class="step-item"><strong>将TUN网络堆栈设定为Mixed混合最优档</strong><p>进入TUN详细配置，将Stack堆栈选为 `Mixed`，同时勾选开启 `auto-route`（自动配置全局路由表）、`auto-detect-interface`（自动绑定出口物理网卡防环路）以及 `dns-hijack`（劫持任意53端口请求防DNS泄漏）。</p></li>
+<li class="step-item"><strong>确认开启Sniffer流量嗅探保障纯IP请求精准分流</strong><p>由于TUN工作在IP第三层，抓到的是目标IP而非浏览器显式发来的域名，配合开启Fake-IP与TLS SNI嗅探可确保所有域名后缀规则依然100%精准命中。</p></li>
+<li class="step-item"><strong>理解日常办公中两者的协同关系</strong><p>如果今天只用浏览器查资料看视频，单开「系统代理」极致轻量；一旦打开IDE写代码、跑终端命令、登即时通讯软件或玩外服联机游戏，一键点亮「TUN模式」即可全盘通吃（两者同时开启亦互不冲突：浏览器走七层端口更快，其余漏网应用由三层TUN兜底接管）。</p></li></ol>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">核心脉络复盘：TUN虚拟网卡模式与传统系统代理机制深度对比关键工程原则与调优要点总结</h2>
+  <p>纵观全文对TUN虚拟网卡模式与传统系统代理机制深度对比的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>穿透现象看本质：系统代理只是应用层可选提示，TUN虚拟网卡才是操作系统第三层无死角流量接管；</li>
+<li>首选 `Service服务模式 + Mixed混合堆栈 + Fake-IP + DNS劫持` 四件套黄金组合，兼顾TCP极速吞吐与UDP稳定穿透；</li>
+<li>遇到企业内网VPN共存或严苛反作弊国服游戏时灵活切回系统代理，做到收放自如。</li></ul><p>将上述原则与 <a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">下一步行动路线：验证TUN虚拟网卡模式与传统系统代理机制深度对比效果与跨设备协同建议</h2>
+  <p>遵循架构极简主义，当你真正把客户端底层的TUN透明接管与规则分流打通后，就再也不需要在几十个开发工具与聊天软件的设置菜单里到处填端口号了——让网络基础设施隐于无形，把全部精力聚焦在你的创造性工作本身。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a>、<a href="../downloads/macos.html">MacOS客户端配置手册</a> 与 <a href="../downloads/clash.html">Clash规则分流核心教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Clash配置教程" class="btn btn-outline btn-sm">返回「Clash配置教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./dns-leak-fakeip-redirhost-guide.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</strong>
+      </a>
+      <a href="./multi-region-node-failover-setup.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>高可用策略组配置实战：利用URL-Test与Fallback打造永不断联的自动容灾节点池</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="./clash-yaml-rule-architecture.html">Clash配置教程进阶：从零编写高可维护性的YAML分流规则与策略组架构</a></h3>
+          <div class="card-footer"><a href="./clash-yaml-rule-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+          <div class="card-footer"><a href="./airport-pitfalls-overselling.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./backbone-stability-engineering.html">机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制</a></h3>
+          <div class="card-footer"><a href="./backbone-stability-engineering.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  <section><h2>保留退出TUN后的恢复路径</h2><p>启用前记录系统代理、DNS与默认网络的原值，确认关闭工具后可以恢复日常访问。公司内网与局域网设备可能需要排除网段，遇到冲突时先暂停隧道验证。TUN扩大接管范围，也扩大配置错误的影响范围，因此不应把开启它作为所有问题的第一步。</p></section></article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="深入剖析V2ray与Xray核心的Inbound入站、Outbound出站及Routing三级路由匹配引擎，详解域名解析策略与多出口精准分流实战配置。">
+  <meta name="keywords" content="V2ray教程,V2ray路由机制,入站出站,分流优先级,代理配置">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/v2ray-core-routing-deep-dive.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎", "description": "深入剖析V2ray与Xray核心的Inbound入站、Outbound出站及Routing三级路由匹配引擎，详解域名解析策略与多出口精准分流实战配置。", "keywords": "V2ray教程,V2ray路由机制,入站出站,分流优先级,代理配置", "articleSection": "V2ray教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/v2ray-core-routing-deep-dive.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎", "item": "https://flybirdvp.cyou/articles/v2ray-core-routing-deep-dive.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "V2ray-core 与目前客户端里常见的 Xray-core 路由语法通用吗？", "acceptedAnswer": {"@type": "Answer", "text": "在Inbound、Outbound与Routing基础分流结构上高度兼容，Xray进一步扩展了VLESS-XTLS-Reality等高性能协议支持，上述JSON规则可直接无缝复用。"}}, {"@type": "Question", "name": "为什么加了 domain:google.com 规则后二级子域名也能生效？", "acceptedAnswer": {"@type": "Answer", "text": "在V2ray语法中，`domain:` 前缀默认等价于主域名及其全部子域名后缀匹配；若仅需精确匹配单个完整主机名则应使用 `full:` 前缀。"}}, {"@type": "Question", "name": "如何阻断晚高峰拖慢网页的海外QUIC UDP流量？", "acceptedAnswer": {"@type": "Answer", "text": "只需在rules顶部增加一条针对 `\"network\": \"udp\", \"port\": \"443\"` 指向 `block` 出站的规则，Chrome等浏览器便会毫秒级无感回退至稳定的TCP专线连接。"}}, {"@type": "Question", "name": "geoip.dat 与 geosite.dat 文件损坏会导致核心启动失败吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，如果规则中引用了 `geosite:cn` 而程序目录缺失对应dat文件，核心自检会报错退出，务必从官方仓库完整更新这两个资源包。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=V2ray教程">返回分类：V2ray教程</a></li>
+    </ul>
+    <h1 class="page-title">V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎</h1>
+    <div class="page-meta">
+      <span class="tag">V2ray教程</span>
+      <span>专题编号：#09</span>
+      <span>关联词：V2ray教程 · V2ray路由机制 · 入站出站 · 分流优先级 · 代理配置</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>在构建个人或小型研发团队跨境加速环境时，许多人以为只要买到高规格专线就能一劳永逸，却忽略了本地客户端路由引擎的配置开销与分流精度。如果把昂贵的IEPL企业级专线流量浪费在国内大型软件更新包或本地视频CDN上，既推高了月度带宽成本，又拖慢了本应较低延迟直达的内网响应。深入理解V2ray（及同源演进的Xray核心）经典的「入站—路由—出站」三段式管道设计，是平衡专线成本与极致传输体验的核心钥匙。</p>
+    </div>
+
+    <section class="module-section" data-module="GUIDE">
+  <h2 id="mod-1">落地配置教程：四步打通V2ray核心三级路由引擎与出入站架构完整最佳实践</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/windows.html">Windows客户端部署指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>规划清晰的Outbound出站标签命名体系</strong><p>在配置文件或图形端路由表里明确划分 `proxy-main`（日常主力专线）、`proxy-ai`（美日纯净AI出口）、`direct`（freedom本地直连）与 `block`（广告与异常UDP拦截）四类标准标签。</p></li>
+<li class="step-item"><strong>将domainStrategy设定为IPIfNonMatch黄金档位</strong><p>在Routing全局参数中启用 `IPIfNonMatch` 并选用 `mph` 混合高效域名匹配算法，确保95%的已知域名在内存哈希阶段即完成较低延迟分流。</p></li>
+<li class="step-item"><strong>严格按高优先级到兜底顺序编排Rules数组</strong><p>置顶局域网私有IP段（geoip:private）与自定义内网直连规则，中段放置AI与流媒体专属域名后缀，后段配置 `geosite:cn` 与 `geoip:cn` 直连，最后通过全端口兜底规则导入主力代理出口。</p></li>
+<li class="step-item"><strong>开启入站Sniffing修复硬编码IP请求分流</strong><p>在本地SOCKS与HTTP入站配置中启用 `destOverride: ["http", "tls", "quic"]`，防止部分桌面软件绕过域名直接连接IP导致分流规则失效。</p></li></ol><p>以下为经过生产验证的 V2ray / Xray 核心 `routing` 与多出站协同 JSON 标准配置范本：</p><pre><code>{
+  &quot;inbounds&quot;: [
+    {
+      &quot;tag&quot;: &quot;mixed-in&quot;,
+      &quot;port&quot;: 10808,
+      &quot;listen&quot;: &quot;127.0.0.1&quot;,
+      &quot;protocol&quot;: &quot;mixed&quot;,
+      &quot;sniffing&quot;: {
+        &quot;enabled&quot;: true,
+        &quot;destOverride&quot;: [&quot;http&quot;, &quot;tls&quot;],
+        &quot;routeOnly&quot;: true
+      }
+    }
+  ],
+  &quot;routing&quot;: {
+    &quot;domainStrategy&quot;: &quot;IPIfNonMatch&quot;,
+    &quot;domainMatcher&quot;: &quot;mph&quot;,
+    &quot;rules&quot;: [
+      { &quot;type&quot;: &quot;field&quot;, &quot;ip&quot;: [&quot;geoip:private&quot;], &quot;outboundTag&quot;: &quot;direct&quot; },
+      { &quot;type&quot;: &quot;field&quot;, &quot;domain&quot;: [&quot;geosite:category-ads-all&quot;], &quot;outboundTag&quot;: &quot;block&quot; },
+      { &quot;type&quot;: &quot;field&quot;, &quot;domain&quot;: [&quot;domain:openai.com&quot;, &quot;domain:claude.ai&quot;], &quot;outboundTag&quot;: &quot;proxy-ai&quot; },
+      { &quot;type&quot;: &quot;field&quot;, &quot;domain&quot;: [&quot;geosite:cn&quot;], &quot;outboundTag&quot;: &quot;direct&quot; },
+      { &quot;type&quot;: &quot;field&quot;, &quot;ip&quot;: [&quot;geoip:cn&quot;], &quot;outboundTag&quot;: &quot;direct&quot; },
+      { &quot;type&quot;: &quot;field&quot;, &quot;port&quot;: &quot;0-65535&quot;, &quot;outboundTag&quot;: &quot;proxy-main&quot; }
+    ]
+  }
+}</code></pre><p>配置中的 `"routeOnly": true` 参数至关重要：它表示嗅探出的域名仅用于内部路由匹配判断，而在向远端发起连接时仍保持原始请求目标，极大提升了对特殊证书校验应用的兼容性。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/clash.html">Clash规则分流核心教程</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-2">底层架构拆解：读懂V2ray核心三级路由引擎与出入站架构的关键组成要素</h2>
+  <p>在V2ray架构哲学中，整个数据转发器被抽象为模块化管道：Inbound（入站连接器）负责在本地开启HTTP、SOCKS5或透明Dokodemo/TUN端口接收应用请求；Outbound（出站连接器）负责将流量按VMess、VLESS、Trojan等协议加密发往远端服务器，或直接交由freedom直连网卡、blackhole黑洞丢弃。</p><p>居于中枢地位的 Routing（路由调度器）则扮演高速交通警察角色：它依据用户声明的规则数组（Rules）及域名解析策略（domainStrategy），在微秒时间内裁定每一股数据流究竟该驶向哪一个Outbound标签。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-3">深层动因剖析：V2ray核心三级路由引擎与出入站架构背后的链路瓶颈与痛点根源</h2>
+  <p>与早期单一SOCKS5转发工具把所有套接字一股脑抛向远端不同，现代桌面办公环境同时交织着企业内部GitLab访问、国内云盘同步、跨国SSH运维以及大模型API流式调用，任何粗暴的一刀切转发都会造成严重的链路错配。</p><p>更隐蔽的性能损耗来自不合理的DNS触发时机：若路由规则配置不当，本地核心每处理一个纯域名请求就先同步阻塞等待一次本地DNS解析，网页首屏加载便会平白多出数十至上百毫秒的卡顿。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./lan-sharing-router-gateway-guide.html">局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-4">实战案例剖析：从频繁卡顿到丝滑秒开的V2ray核心三级路由引擎与出入站架构调优过程</h2>
+  <p>某独立全栈开发者在Windows工作站上使用默认全局路由模式拉取Docker镜像并同时连接国内云服务器数据库，结果不仅SSH连接国内阿里云ECS延迟从18ms暴涨至160ms，一星期内还因国内镜像加速站流量误入跨境专线耗尽了整月基础流量包。</p><p>调整为上述三级路由架构并将 `geosite:cn`、`geoip:cn` 及企业私有CIDR网段置顶指向 `direct` 后，国内数据库运维延迟立即回落至16ms物理极值，而GitHub源码克隆与OpenAI接口调用各自精准命中最优专线，月均跨境流量消耗直接下降了68%。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./streaming-4k-buffering-optimization.html">跨洋流媒体秒开调优：解决YouTube 8K与流媒体高码率缓冲卡顿的链路与MTU设置</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-5">选型决策表格：不同场景下V2ray核心三级路由引擎与出入站架构关键指标全面比对</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>域名解析策略</th><th>本地DNS查询触发率</th><th>首包路由延迟</th><th>最佳适用场景</th></tr></thead><tbody><tr><td>AsIs</td><td>0%（完全不查DNS）</td><td>亚毫秒级（最快）</td><td>纯域名规则集极其完备的极简网关</td></tr>
+<tr><td>IPIfNonMatch</td><td>极低（仅未知域名查询）</td><td>极快且防漏分流</td><td>绝大多数桌面端与软路由首选推荐</td></tr>
+<tr><td>IPOnDemand</td><td>中等（遇IP规则即查）</td><td>受本地DNS速度影响</td><td>高度依赖精确IP网段黑白名单的企业环境</td></tr>
+<tr><td>全局无路由分流</td><td>远端统一解析</td><td>国内站点严重绕行增加RTT</td><td>仅适合纯海外隔离沙盒测试机</td></tr></tbody></table></div><p>综合权衡分流精准度与首屏响应速度，`IPIfNonMatch` 配合定期更新的GeoSite与GeoIP数据文件始终是黄金组合。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-6">底层原理解析：V2ray核心三级路由引擎与出入站架构是如何协同内核与专线运转的</h2>
+  <p>当浏览器将访问请求递交至本地10808监听端口时，Inbound模块首先完成协议解包（若启用了sniffing流量嗅探，还会从TLS ClientHello报文中还原出真实目标域名）。随后数据包进入Routing匹配循环，严格遵循数组从上到下的顺序逐条比对，一旦命中首条规则即刻短路跳出并移交对应outboundTag。</p><p>其中 `domainStrategy` 三种模式决定了路由效率上限：`AsIs` 仅按域名字符串高速比对而不主动发起任何DNS查询；`IPIfNonMatch` 在所有域名规则均未命中时才将域名解析为IP再次匹配GEOIP规则，兼顾零阻塞与精准防漏；`IPOnDemand` 则在遇到任何IP规则时立即解析。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">全局要点凝练：构建高可靠V2ray核心三级路由引擎与出入站架构体系的黄金法则</h2>
+  <p>纵观全文对V2ray核心三级路由引擎与出入站架构的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>牢记 Inbound 接管、Routing 裁决、Outbound 执行的三级解耦模型，用多出站标签取代频繁手工切节点；</li>
+<li>坚持私有网段优先、细分业务居中、大陆域名与IP次之、全端口代理兜底的黄金规则顺序；</li>
+<li>开启 `routeOnly` 流量嗅探与 `IPIfNonMatch` 策略，兼顾零DNS阻塞与100%分流命中率。</li></ul><p>将上述原则与 <a href="./subscription-security-opsec-guide.html">机场订阅安全与防劫持规范：保护订阅Token、审计远程规则集与多设备配额管理</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">延伸实践指南：完成V2ray核心三级路由引擎与出入站架构后的本地自检与进阶路径</h2>
+  <p>展望未来代理内核演进，无状态TLS握手伪装与多路径并发调度正不断降低跨境通信的协议损耗，而扎实的本地路由分层设计始终是承载一切前沿协议的基石。现在不妨打开你的本地客户端路由面板，精简冗余条目，让每一兆专线带宽都精准服务于高价值生产力请求。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    <div style="margin-top:2rem;">
+  <h3>延伸技术问答补充</h3>
+  <div class="faq-list"><div class="faq-item"><button class="faq-question" type="button">V2ray-core 与目前客户端里常见的 Xray-core 路由语法通用吗？</button><div class="faq-answer"><p>在Inbound、Outbound与Routing基础分流结构上高度兼容，Xray进一步扩展了VLESS-XTLS-Reality等高性能协议支持，上述JSON规则可直接无缝复用。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">为什么加了 domain:google.com 规则后二级子域名也能生效？</button><div class="faq-answer"><p>在V2ray语法中，`domain:` 前缀默认等价于主域名及其全部子域名后缀匹配；若仅需精确匹配单个完整主机名则应使用 `full:` 前缀。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">如何阻断晚高峰拖慢网页的海外QUIC UDP流量？</button><div class="faq-answer"><p>只需在rules顶部增加一条针对 `&quot;network&quot;: &quot;udp&quot;, &quot;port&quot;: &quot;443&quot;` 指向 `block` 出站的规则，Chrome等浏览器便会毫秒级无感回退至稳定的TCP专线连接。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">geoip.dat 与 geosite.dat 文件损坏会导致核心启动失败吗？</button><div class="faq-answer"><p>是的，如果规则中引用了 `geosite:cn` 而程序目录缺失对应dat文件，核心自检会报错退出，务必从官方仓库完整更新这两个资源包。</p></div></div></div>
+</div>
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/windows.html">Windows客户端部署指南</a>、<a href="../downloads/ios.html">iOS端安全获取与配置教程</a> 与 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=V2ray教程" class="btn btn-outline btn-sm">返回「V2ray教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./shadowrocket-module-rewrite-guide.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Shadowrocket使用教程：iOS端规则分流、本地DNS映射与按需连接自动化配置</strong>
+      </a>
+      <a href="./sing-box-unified-profile-guide.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./lan-sharing-router-gateway-guide.html">局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速</a></h3>
+          <div class="card-footer"><a href="./lan-sharing-router-gateway-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./streaming-4k-buffering-optimization.html">跨洋流媒体秒开调优：解决YouTube 8K与流媒体高码率缓冲卡顿的链路与MTU设置</a></h3>
+          <div class="card-footer"><a href="./streaming-4k-buffering-optimization.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./subscription-security-opsec-guide.html">机场订阅安全与防劫持规范：保护订阅Token、审计远程规则集与多设备配额管理</a></h3>
+          <div class="card-footer"><a href="./subscription-security-opsec-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/windows.html">Windows客户端部署指南</a></li>
+        <li><a href="../downloads/ios.html">iOS端安全获取与配置教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

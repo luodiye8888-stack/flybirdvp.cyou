@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机场百科中心 - IPLC/IEPL专线、Trojan/Reality协议与TUN/Fake-IP技术词典 | 飞鸟vpn</title>
+  <meta name="description" content="全面系统的跨境网络加速百科全书：涵盖BGP、CN2 GIA、IPLC、IEPL物理专线词典，SS、VMess、Trojan、Reality、Hysteria2代理协议对比，以及TUN虚拟网卡、Fake-IP、DoH与流媒体AI解锁原理。">
+  <meta name="keywords" content="机场百科,IPLC原理,IEPL专线,CN2 GIA,Trojan协议,VLESS Reality,Fake-IP原理,TUN模式,跨境网络术语">
+  <link rel="canonical" href="https://flybirdvp.cyou/wiki/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟网络技术文库">
+  <meta property="og:title" content="机场百科中心 - IPLC/IEPL专线、Trojan/Reality协议与TUN/Fake-IP技术词典 | 飞鸟vpn">
+  <meta property="og:description" content="全面系统的跨境网络加速百科全书：涵盖BGP、CN2 GIA、IPLC、IEPL物理专线词典，SS、VMess、Trojan、Reality、Hysteria2代理协议对比，以及TUN虚拟网卡、Fake-IP、DoH与流媒体AI解锁原理。">
+  <meta property="og:url" content="https://flybirdvp.cyou/wiki/index.html">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png?v=20261204-blue-logo">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "机场百科与跨境代理协议知识图谱", "url": "https://flybirdvp.cyou/wiki/index.html", "description": "飞鸟网络技术文库百科中心，系统收录BGP、CN2 GIA、IPLC、IEPL传输专线词典，Shadowsocks、VMess、Trojan、VLESS-Reality、Hysteria2协议图谱及TUN/Fake-IP核心机制解析。"}</script>
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li>机场百科中心</li>
+    </ol>
+    <h1 class="page-title">机场百科与跨境代理协议知识图谱（系统工程参考词典）</h1>
+    <div class="page-meta">
+      <span>涵盖物理传输专线、加密代理协议、内核路由机制、流媒体与AI风控五大知识域</span>
+      <span>面向严谨选型与底层配置调优</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="doc-layout" style="padding-top:0;">
+      <article class="prose">
+        <h2 id="backbone-dict">一、物理传输线路与骨干网路由词典</h2>
+        <p>跨境代理的稳定性上限首先由OSI底层物理链路与自治域（AS）选路决定。任何再先进的加密算法，如果运行在丢包率高达30%的民用拥堵公网上，也无法流畅传输实时数据流。以下按路由等级由基础至高阶逐一解析：</p>
+        <ul>
+          <li><strong>163骨干网（AS4134）与普通民用公网直连：</strong>中国电信最基础且承载全国绝大多数民用宽带流量的骨干网络，联通对应AS4837，移动对应CMI（AS9808）。由于承载体量极其庞大，每逢夜间黄金时段国际出口路由器队列极易饱和，触发随机早期检测（RED）丢包与跨国链路大幅减速。</li>
+          <li><strong>BGP（Border Gateway Protocol）多线智能中转：</strong>国内电信、联通、移动与教育网之间跨网直连往往存在严重带宽瓶颈。BGP机房通过单一IP地址同时向多家运营商骨干网宣告最优自治域路由，使全国不同宽带用户均能以“同运营商网内最短跳数”低延迟汇入国内前置中转集群，详见《<a href="../articles/airport-selection-architecture.html">入口BGP与过境专线甄别</a>》。</li>
+          <li><strong>CN2 GT 与 CN2 GIA（AS4809）：</strong>中国电信下一代承载网。其中CN2 GT（Global Transit）在境内省级段仍与普通163混用，仅国际出口段进入轻载通道；而<strong>CN2 GIA（Global Internet Access）</strong>在省际与出国双向全程运行于独立的<code>59.43.*.*</code>高速路由节点之上，具备高QoS优先级与极低丢包表现，详见《<a href="../articles/cn2-gia-gt-routing-comparison.html">Traceroute识别真假CN2 GIA</a>》。</li>
+          <li><strong>IPLC（International Private Leased Circuit，国际私有租赁专线）：</strong>由基础电信运营商基于SDH、OTN或MPLS内网技术交付的点对点跨国专用通信电路（典型如深港、沪日、京德专线）。数据包从境内机房内网端口进入后，物理隔离直达境外对端机房内网端口，全程不经过公网国际出口网关，不受公网晚高峰拥塞与常规DPI策略影响，详见《<a href="../articles/iplc-private-line-principles.html">IPLC内网专线原理</a>》。</li>
+          <li><strong>IEPL（International Ethernet Private Line，国际以太网专线）：</strong>在MSTP/OTN光传输底座上直接构建OSI第二层（数据链路层）端到端以太网MAC帧透明传输通道。相比三层IP专线，IEPL免去了中间节点逐跳拆解IP包头与重算校验和的转发延迟，具备微秒级转发效率与全行业最低的端到端抖动（Jitter），是金融低延迟交互、远程IDE与主机游戏的黄金底座，详见《<a href="../articles/iepl-ethernet-line-advantages.html">IEPL以太网专线优势</a>》。</li>
+        </ul>
+
+        <h2 id="protocol-atlas">二、现代加密代理协议演进图谱</h2>
+        <p>代理协议的核心设计目标是在保障载荷机密性（Confidentiality）与完整性（Integrity）的前提下，尽可能降低协议封装字节开销，并使外层流量统计特征与正常互联网通信不可区分。完整演进脉络可延伸阅读《<a href="../articles/modern-proxy-protocols-overview.html">代理协议全景图</a>》：</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>协议名称</th>
+                <th>底层传输承载</th>
+                <th>加密与伪装核心机制</th>
+                <th>计算开销</th>
+                <th>工程适用场景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Shadowsocks AEAD / 新一代BLAKE3分支</strong></td>
+                <td>TCP / UDP</td>
+                <td>采用AES-GCM或ChaCha20-Poly1305认证加密，新版分支引入BLAKE3密钥派生与严格防重放</td>
+                <td>极低</td>
+                <td>极其适合运行在IPLC/IEPL物理内网专线内部，最大化释放吞吐性能</td>
+              </tr>
+              <tr>
+                <td><strong>VMess (AEAD)</strong></td>
+                <td>TCP / WS / gRPC</td>
+                <td>基于UTC时间戳动态生成认证指令头，强依赖本地系统时钟误差小于90秒</td>
+                <td>中等</td>
+                <td>配合WebSocket与TLS反向代理可灵活挂载于CDN边缘网络后方</td>
+              </tr>
+              <tr>
+                <td><strong>Trojan</strong></td>
+                <td>TLS 1.3 over TCP</td>
+                <td>完全抛弃自定义握手，将代理凭证直接承载于真实标准HTTPS连接内部，回落真实Web站点</td>
+                <td>低</td>
+                <td>全天候主力均衡协议，兼具优异的防主动探测隐蔽性与高速流式吞吐</td>
+              </tr>
+              <tr>
+                <td><strong>VLESS + XTLS-Vision / Reality</strong></td>
+                <td>TCP / HTTP2 / gRPC</td>
+                <td>无冗余二次加密开销；Reality借用权威站点真实TLS指纹消除服务端自备域名特征</td>
+                <td>极低</td>
+                <td>针对严苛校园网、企业DPI防火墙及零域名抗探测穿透场景表现突出</td>
+              </tr>
+              <tr>
+                <td><strong>Hysteria2 / TUIC v5</strong></td>
+                <td>QUIC (基于UDP)</td>
+                <td>基于HTTP/3伪装与改进型Brutal/BBR拥塞控制算法，零队头阻塞（0-RTT/1-RTT恢复）</td>
+                <td>中高</td>
+                <td>高丢包跨洋无线弱网、高延迟洲际大文件突发拉取（注意避开严厉UDP QoS运营商）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="routing-dns">三、客户端内核路由、虚拟网卡与无泄漏DNS机制</h2>
+        <p>本地代理客户端绝非简单的端口转发器，而是一套微型的用户态路由操作系统。掌握以下核心概念能够彻底解决“部分软件不走代理”与“DNS泄漏触发账号风控”两大顽疾：</p>
+        <ul>
+          <li><strong>System Proxy（操作系统级HTTP/SOCKS代理）：</strong>客户端启动时自动修改Windows注册表Internet Settings或macOS Network Service代理字段，告知浏览器将流量发往本地<code>127.0.0.1:7890</code>。优点是零驱动侵入；局限是命令行终端（Git、npm、pip、Cargo）、Docker引擎及众多独立游戏进程默认忽略该设置。</li>
+          <li><strong>TUN 虚拟三层网络适配器（Wintun / utun）：</strong>在操作系统内核网络层注册一块虚拟网卡并注入高优先级路由表项，直接截获本机发出的原始IP数据包（L3 IPv4/IPv6帧），通过内置的<code>system</code>或<code>gVisor</code>用户态TCP/IP协议栈重组连接后实施规则分流。它是实现终端命令行、UWP应用及UDP全流量透明加速的终极方案，详见《<a href="../articles/tun-mode-vs-system-proxy-guide.html">系统代理与TUN深度对比</a>》。</li>
+          <li><strong>Fake-IP vs Redir-Host 解析模型：</strong>Redir-Host在收到连接前必须先等待远端DNS返回真实IP再查表路由，容易拖慢首屏响应；而<strong>Fake-IP</strong>在本地DNS查询抵达瞬间即刻从<code>198.18.0.0/15</code>保留池分配一个临时虚拟IP返回给浏览器，使应用立即发出连接并在代理内核内部还原原始域名交由境外节点解析，既消灭了本地DNS污染，又省去一次往返RTT，详见《<a href="../articles/dns-leak-fakeip-redirhost-guide.html">Fake-IP与Redir-Host性能对比</a>》。</li>
+          <li><strong>Domain Sniffing（TLS SNI / HTTP Host 域名嗅探）：</strong>针对绕过系统DNS直接连接硬编码IP的客户端软件（如部分即时通讯工具或特定App），代理内核通过无损窥探TLS握手首个ClientHello明文包中的<code>server_name</code>字段提取真实目标域名，确保<code>DOMAIN-SUFFIX</code>精细分流规则不会失效。</li>
+          <li><strong>GeoIP、GeoSite 与 SRS 二进制规则集：</strong>GeoIP将全球IPv4/IPv6网段映射为国家代码（如<code>GEOIP,CN,DIRECT</code>兜底直连中国IP）；GeoSite按业务属性归类海量域名集合；而<a href="../downloads/sing-box.html">Sing-box</a>率先普及的<strong>SRS（Sing-box Rule-Set）</strong>与Mihomo的<strong>MRS二进制格式</strong>将传统数兆字节的纯文本规则预编译为紧凑前缀树，使移动端50MB内存限制下的规则匹配速度提升数倍。</li>
+        </ul>
+
+        <h2 id="streaming-ai">四、流媒体区域版权与大模型AI风控技术专题</h2>
+        <p>随着流媒体版权方与生成式AI平台升级反滥用系统，单纯“能够连通海外网络”已不足以顺利使用全部服务，出口IP的自治域（ASN）类型与会话稳定性成为关键变量：</p>
+        <ul>
+          <li><strong>原生IP（Native IP）与广播IP（Broadcast IP）：</strong>原生IP是指Whois注册归属国与机房物理所在地完全一致的IP段，在Netflix、Disney+、BBC iPlayer与区域限定番剧平台的地理数据库中信誉极高；广播IP则是将他国注册的IP段通过BGP宣告在本地机房使用，常被识别为跨区商业IDC并仅放行自制剧集，详见《<a href="../articles/netflix-native-dns-unlock.html">Netflix原生IP与DNS动态解锁内幕</a>》。</li>
+          <li><strong>AI平台ASN信誉与会话粘性要求：</strong>OpenAI（ChatGPT）、Anthropic（Claude）及Google Gemini风控引擎不仅拦截受限地区的出口，还会对频繁在多个国家或不同机房ASN之间跳变的账号实施403质询乃至封禁。工程最佳实践是在客户端配置中为AI域名组单独建立<strong>静态Select手动选择策略组</strong>，固定锁定单一高信誉美西、日本或新加坡原生节点，切勿混入高频跳点的<code>url-test</code>组，详见《<a href="../articles/chatgpt-api-web-access-guide.html">ChatGPT防403专属分流架构</a>》。</li>
+        </ul>
+
+        <h2 id="quick-glossary">五、日常配置高频缩写与工程术语速查表</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>英文缩写/配置项</th>
+                <th>标准中文释义</th>
+                <th>客户端调优核心要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>RTT / Jitter</code></td>
+                <td>往返时延 / 网络抖动</td>
+                <td>RTT反映延迟高低，Jitter（延迟波动标准差）决定语音视频与流式输出是否卡顿</td>
+              </tr>
+              <tr>
+                <td><code>MTU / MSS</code></td>
+                <td>最大传输单元 / 最大报文段长度</td>
+                <td>开启TUN封装出现大图加载转圈时，建议将MTU由1500下调至1420~1440避免分片丢弃</td>
+              </tr>
+              <tr>
+                <td><code>DoH / DoT / DoQ</code></td>
+                <td>基于HTTPS/TLS/QUIC的加密DNS</td>
+                <td>加密本地至DNS上游的查询报文，防止宽带运营商在UDP 53端口实施明文抢答投毒</td>
+              </tr>
+              <tr>
+                <td><code>URL-Test / Fallback</code></td>
+                <td>自动测速择优 / 故障顺序容灾</td>
+                <td>日常高速冲浪用URL-Test（容差设50ms防频繁切线），固定地区AI办公首选Fallback</td>
+              </tr>
+              <tr>
+                <td><code>Allow-LAN</code></td>
+                <td>允许局域网设备共享接入</td>
+                <td>在桌面端开启后配合本机内网IP，可零成本为同Wi-Fi下的PS5、Switch与Apple TV加速</td>
+              </tr>
+              <tr>
+                <td><code>uTLS Fingerprint</code></td>
+                <td>客户端TLS握手密码套件指纹模拟</td>
+                <td>将Go语言代理内核的TLS握手特征伪装成主流Chrome或Safari浏览器，提升穿透隐蔽性</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <aside class="doc-sidebar">
+        <div class="toc-box">
+          <div class="toc-title">百科词条章节索引</div>
+          <ul class="toc-list" data-auto-toc></ul>
+        </div>
+        <div class="toc-box">
+          <div class="toc-title">客户端实操手册直达</div>
+          <ul class="footer-links">
+            <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 教程 →</a></li>
+            <li><a href="../downloads/shadowrocket.html">iOS Shadowrocket 教程 →</a></li>
+            <li><a href="../downloads/sing-box.html">Sing-box 跨平台教程 →</a></li>
+            <li><a href="../downloads/v2rayn.html">Windows V2rayN 教程 →</a></li>
+            <li><a href="../network-test.html">六维网络连通性检测 →</a></li>
+          </ul>
+          <div style="margin-top:1rem;padding-top:0.9rem;border-top:1px solid var(--border-subtle);">
+            <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">体验飞鸟vpn IEPL专线集群</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="系统拆解UDP 53端口DNS抢答污染与DNS泄漏成因，深度对比Clash与Sing-box内核中Fake-IP（198.18.0.1/16）与Redir-Host模式的延迟开销、内存映射机制及真实性能差异，附防泄漏YAML配置方案。">
+  <meta name="keywords" content="DNS防泄漏,Fake-IP原理,Redir-Host对比,DoH加密解析,DNS污染解决">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/dns-leak-fakeip-redirhost-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异 - 飞鸟vpn技术文库">
+  <meta property="og:description" content="系统拆解UDP 53端口DNS抢答污染与DNS泄漏成因，深度对比Clash与Sing-box内核中Fake-IP（198.18.0.1/16）与Redir-Host模式的延迟开销、内存映射机制及真实性能差异，附防泄漏YAML配置方案。">
+  <meta property="og:url" content="https://flybirdvp.cyou/articles/dns-leak-fakeip-redirhost-guide.html">
+  <meta property="og:site_name" content="飞鸟vpn技术文库">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "开启Fake-IP模式后，在命令行里ping海外域名全部返回198.18.x.x网段地址，这是故障吗？", "acceptedAnswer": {"@type": "Answer", "text": "这不是故障，而是Fake-IP正常生效的标志！代理内核拦截了系统的DNS查询请求，根据IANA预留基准测试网段198.18.0.1/16立即合成一个虚拟IP返回给操作系统，并在内存映射表中记住该虚拟IP对应的真实域名，从而实现零等待发起连接。"}}, {"@type": "Question", "name": "为什么开启Fake-IP后，局域网NAS网页后台、公司内网OA或某些联机游戏偶尔连不上？", "acceptedAnswer": {"@type": "Answer", "text": "部分软件（如内网直连工具、STUN打洞联机游戏或固定校验证书IP的客户端）会将198.18.x.x缓存到磁盘或直接尝试向局域网网关发起广播导致异常。只需在fake-ip-filter（虚假IP豁免列表）中加入*.lan、+.local、企业内网域名后缀以及NTP服务器域名，让这些域名退回真实IP解析即可完美解决。"}}, {"@type": "Question", "name": "什么是DNS泄漏（DNS Leak），它为什么会导致流媒体解锁失败或触发AI账号风控？", "acceptedAnswer": {"@type": "Answer", "text": "当你的TCP网页流量走了香港或新加坡代理节点，但浏览器或系统的DNS解析请求却泄漏到了本地宽带运营商DNS服务器，或者反过来国内直连网站走了海外DNS返回了跨洲CDN节点，就发生了DNS泄漏。前者会向本地ISP暴露访问域名记录并破坏EDNS就近CDN调度，后者则会让海外平台检测到DNS出口与HTTP出口国家不一致而触发区域拦截。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="page-hero">
+    <div class="container">
+      <ul class="breadcrumbs" aria-label="面包屑导航">
+        <li><a href="../index.html">返回首页</a></li>
+        <li><a href="./index.html">推荐资讯</a></li>
+        <li><a href="./index.html?cat=%E7%BD%91%E7%BB%9C%E5%8A%A0%E9%80%9F%E7%9F%A5%E8%AF%86">返回分类页（网络加速知识）</a></li>
+        <li aria-current="page">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</li>
+      </ul>
+      <h1 class="page-title">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</h1>
+      <div class="page-meta">
+        <span class="tag">网络加速知识</span>
+        <span>专题编号：#25</span>
+        <span>适用内核：Mihomo / Sing-box / Xray / Shadowrocket</span>
+        <a href="../index.html">返回首页</a>
+        <a href="./index.html?cat=%E7%BD%91%E7%BB%9C%E5%8A%A0%E9%80%9F%E7%9F%A5%E8%AF%86">返回分类页</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container doc-layout">
+    <div class="doc-content">
+      <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+        <div class="article-lead">
+<p>在现代跨国数字工作流中，三类高频业务呈现出截然不同的底层网络特征：<strong>跨国远程办公</strong>频繁穿梭于企业内网私有域名与海外SaaS协作平台之间，要求极高的内外网解析隔离精度；<strong>AI大模型推理交互</strong>（如<a href="./chatgpt-api-web-access-guide.html">ChatGPT</a>与<a href="./ai-workflow-proxy-optimization.html">Claude/Cursor云端IDE</a>）高度敏感于出口IP与DNS解析区域的地理一致性，微小的解析漂移即可触发403风控拦截；而<strong>超高清流媒体点播</strong>则依赖EDNS Client Subnet精准命中距离落地机房最近的边缘CDN缓存节点，才能跑满数百兆突发码率。</p>
+<p>串联起这三大场景体验命脉的幕后枢纽，既不是带宽上限，也不是加密算法，而是几乎每一次网络连接建立前都必须率先执行的<strong>DNS域名解析与内核增强模式（Enhanced Mode）</strong>。一旦DNS链路遭遇抢答污染或配置泄漏，再昂贵的专线节点也会陷入“网页首屏转圈两秒、国内App变卡、海外流媒体跳区”的泥潭。</p>
+        </div>
+
+        <section class="module-section" data-module="WHAT">
+          <h2 id="sec-1">核心概念拆解：DNS抢答污染、DNS泄漏与两大内核接管模式</h2>
+<p>传统互联网DNS协议设计于早期信任网络年代，默认采用明文UDP 53端口传输且缺乏源认证机制。当本地设备直接向海外公共DNS（如<code>8.8.8.8</code>）发起受限域名查询时，链路旁路设备会在真实海外响应跨越太平洋返回之前（通常在5ms以内），抢先伪造一个指向黑洞IP或错误地址的UDP响应包。操作系统遵从“先到先得”原则采信伪造IP，即构成<strong>DNS抢答污染</strong>。</p>
+<p>为了根治污染并实现精准规则分流，现代代理内核（如Mihomo与Sing-box）引入了内置DNS模块与两种核心流量接管模式：</p>
+<ul>
+  <li><strong>Fake-IP（虚拟IP立即映射模式）：</strong>当应用程序查询域名时，内核根本不等待远端DNS服务器返回结果，而是在0.1毫秒内从<code>198.18.0.1/16</code>保留地址池中分配一个临时虚拟IP（如<code>198.18.0.42</code>）返回给应用，并在内存中记录<code>198.18.0.42 ↔ www.youtube.com</code>映射。应用随即向<code>198.18.0.42:443</code>发起TCP连接，内核捕获该连接后瞬间还原出原始域名，直接匹配<code>DOMAIN-SUFFIX</code>分流规则并将<strong>原始域名字符串</strong>加密发往远端代理节点，由落地服务器在海外本地完成干净无污染的DNS解析！</li>
+  <li><strong>Redir-Host（真实IP并发解析还原模式）：</strong>当收到域名查询时，内核必须先向上游DoH/DoT加密DNS发起真实的远程网络查询，等待几十至上百毫秒拿到真实公网IP后存入反查缓存并返回给应用；当应用向该真实IP发起连接时，内核再去反查缓存表尝试推算刚才访问的是哪个域名（或结合TLS SNI域名嗅探）以执行分流。</li>
+</ul>
+        </section>
+
+        <section class="module-section" data-module="FAQ">
+          <h2 id="sec-2">Fake-IP地址段表现、内网豁免与DNS泄漏高频问答</h2>
+<div class="faq-list">
+<div class="faq-item open">
+  <button class="faq-question" type="button">开启Fake-IP模式后，在命令行里ping海外域名全部返回198.18.x.x网段地址，这是故障吗？</button>
+  <div class="faq-answer"><p>这不是故障，而是Fake-IP正常生效的标志！代理内核拦截了系统的DNS查询请求，根据IANA预留基准测试网段198.18.0.1/16立即合成一个虚拟IP返回给操作系统，并在内存映射表中记住该虚拟IP对应的真实域名，从而实现零等待发起连接。</p></div>
+</div>
+<div class="faq-item open">
+  <button class="faq-question" type="button">为什么开启Fake-IP后，局域网NAS网页后台、公司内网OA或某些联机游戏偶尔连不上？</button>
+  <div class="faq-answer"><p>部分软件（如内网直连工具、STUN打洞联机游戏或固定校验证书IP的客户端）会将198.18.x.x缓存到磁盘或直接尝试向局域网网关发起广播导致异常。只需在fake-ip-filter（虚假IP豁免列表）中加入*.lan、+.local、企业内网域名后缀以及NTP服务器域名，让这些域名退回真实IP解析即可完美解决。</p></div>
+</div>
+<div class="faq-item">
+  <button class="faq-question" type="button">什么是DNS泄漏（DNS Leak），它为什么会导致流媒体解锁失败或触发AI账号风控？</button>
+  <div class="faq-answer"><p>当你的TCP网页流量走了香港或新加坡代理节点，但浏览器或系统的DNS解析请求却泄漏到了本地宽带运营商DNS服务器，或者反过来国内直连网站走了海外DNS返回了跨洲CDN节点，就发生了DNS泄漏。前者会向本地ISP暴露访问域名记录并破坏EDNS就近CDN调度，后者则会让海外平台检测到DNS出口与HTTP出口国家不一致而触发区域拦截。</p></div>
+</div>
+</div>
+        </section>
+
+        <section class="module-section" data-module="CASE">
+          <h2 id="sec-3">假设排障案例：Redir-Host多域名同IP引发的分流串台与首屏停顿</h2>
+<p>某跨境电商运营人员反馈：为了在终端看到真实IP，他将桌面客户端增强模式手动改成了<code>redir-host</code>，结果每天上午首次打开海外工作台网页时总要白屏卡顿1.5秒以上；更严重的是，某次访问部署在Cloudflare泛播节点上的直连合作网站时，流量竟被错误路由到了高倍率海外节点。</p>
+<div class="callout">
+  <strong>报文追踪与机制复盘</strong>
+  抓包分析揭示了两处固有瓶颈：第一，Redir-Host每次面对未缓存的新域名都必须等待跨境DoH解析往返（约180ms~400ms），一个现代网页往往包含十余个静态资源子域名，串行解析延迟直接拖慢首屏渲染；第二，Cloudflare与Fastly等CDN会将成百上千个国内外不同网站调度到同一个Anycast公网IP（如<code>104.21.x.x</code>）上，导致内核<code>IP → Domain</code>映射表发生后写入覆盖（哈希冲突），后续访问同IP下的其他域名时反查出错误的域名标签，引发分流规则串台。将模式切换回<code>fake-ip</code>并开启Mihomo域名嗅探（Sniffer）后，首屏响应缩短至260ms以内，分流准确率恢复100%。
+</div>
+        </section>
+
+        <section class="module-section" data-module="GUIDE">
+          <h2 id="sec-4">无泄漏并发DNS实战配置：Mihomo内核Fake-IP与分流解析黄金模板</h2>
+<p>一套严谨的防泄漏DNS架构应当遵循<strong>“国内域名走国内DoH拿最优CDN，海外域名走Fake-IP交由远端节点落地解析”</strong>的分治原则。结合<a href="./clash-meta-mihomo-kernel-guide.html">Clash Meta（Mihomo）调优实战</a>，推荐在配置文件中采用如下<code>dns</code>与<code>sniffer</code>协同模块：</p>
+<pre><code>dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    "geosite:cn,private":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "ntp.*.com"
+
+sniffer:
+  enable: true
+  override-destination: false
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080]</code></pre>
+<p>在上述结构中，<code>proxy-server-nameserver</code>专门负责解析机场节点入口服务器自身的域名，防止启动瞬间陷入“连不上节点就解不出DNS，解不出DNS就连不上节点”的死锁循环；而<code>fake-ip-filter</code>则确保Windows网络图标联网状态探测（NCSI）与NTP时间同步直接获取真实IP。</p>
+        </section>
+
+        <section class="module-section" data-module="WHY">
+          <h2 id="sec-5">为什么TUN虚拟网卡与流媒体原生解锁高度依赖Fake-IP机制？</h2>
+<p>当你在桌面端开启<a href="./tun-mode-vs-system-proxy-guide.html">TUN虚拟网卡全局接管模式</a>或在手机端运行<a href="../downloads/shadowrocket.html">Shadowrocket</a>与<a href="../downloads/sing-box.html">Sing-box</a>时，操作系统网络栈交由代理内核处理的只是三层IP数据包，数据包头部原本只有目标IP而没有域名字符串！如果没有Fake-IP的一对一精确映射表，内核面对纯IP流量就只能执行粗糙的<code>GEOIP</code>匹配，导致成千上万条精细编写的<code>DOMAIN-KEYWORD</code>与<a href="./netflix-native-dns-unlock.html">Netflix/Disney+流媒体分流规则</a>彻底失效。</p>
+<p>此外，将海外域名原封不动封装在代理协议头中发往远端节点，意味着最终执行DNS查询的是位于香港、东京或洛杉矶机房的落地服务器，天然触发海外CDN就近边缘节点分配，完全杜绝本地运营商DNS出口暴露。</p>
+        </section>
+
+        <section class="module-section" data-module="COMPARISON">
+          <h2 id="sec-6">Fake-IP与Redir-Host核心性能与兼容性全方位对照表</h2>
+<p>下表汇总了两种增强模式在解析耗时、分流精度、防泄漏等级及特殊应用兼容方面的真实工程表现：</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>对比指标</th>
+        <th>Fake-IP（推荐主力模式）</th>
+        <th>Redir-Host（传统兼容模式）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>本地DNS响应耗时</strong></td>
+        <td>小于 1ms（内存立即分配虚拟IP，零网络等待）</td>
+        <td>50ms ~ 350ms（需等待远端加密DNS返回真实IP）</td>
+      </tr>
+      <tr>
+        <td><strong>同IP多域名CDN分流精度</strong></td>
+        <td>100%精准（每个域名独占独立虚拟IP槽位）</td>
+        <td>易发生映射覆盖冲突，需强依赖SNI嗅探补救</td>
+      </tr>
+      <tr>
+        <td><strong>防DNS泄漏安全等级</strong></td>
+        <td>极高（海外域名不在本地发起任何公网解析）</td>
+        <td>中高（若fallback组配置不当易触发本地泄漏）</td>
+      </tr>
+      <tr>
+        <td><strong>P2P/内网硬编码IP软件兼容</strong></td>
+        <td>需维护<code>fake-ip-filter</code>豁免名单</td>
+        <td>天然返回真实IP，老旧内网软件兼容性较好</td>
+      </tr>
+      <tr>
+        <td><strong>客户端重启瞬间连接表现</strong></td>
+        <td>需刷新应用DNS缓存或开启持久化<code>store-fake-ip</code></td>
+        <td>已拿到真实IP的存量连接感知较弱</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>提示：在Mihomo配置文件的<code>profile</code>字段下开启<code>store-fake-ip: true</code>，即可将虚拟IP映射表持久化保存至本地缓存文件，彻底消除客户端重启后浏览器旧标签页短暂打不开的痛点。</p>
+        </section>
+
+        <section class="module-section" data-module="SUMMARY">
+          <h2 id="sec-7">技术总结：打造零等待、零污染、零串台的现代DNS地基</h2>
+<p>DNS解析虽处于网络连接的最前端微小环节，却直接决定了后续整条加密隧道的选路正确性与首包爆发力。对于绝大多数桌面与移动端用户而言，采用<strong>Fake-IP模式 + 国内DoH直连分流 + 精细化fake-ip-filter豁免列表 + store-fake-ip持久化</strong>，是目前兼顾毫秒级首屏响应、流媒体原生CDN调度与零DNS泄漏的黄金标准架构。你也可以在<a href="../wiki/index.html">机场百科中心</a>查阅更多关于DoH、DoT与DoQ加密协议的底层规范。</p>
+        </section>
+
+        <section class="module-section" data-module="NEXT STEP">
+          <h2 id="sec-8">安全与隐私边界提醒及下一步TUN网卡进阶实操</h2>
+<p>在完成本地DNS模块加固后，请始终牢记数字隐私与网络安全的三条底线准则：<strong>第一，坚持分流最小化原则</strong>，国内网银、政务与本地日常服务务必通过<code>geosite:cn</code>直连，既保护本地实名业务免受异常异地IP风控，又节约跨境专线配额；<strong>第二，定期检验防DNS泄漏状态</strong>，修改配置后及时打开<a href="../network-test.html">站内网络连通性检测工具</a>核实国内外分流连通性，并选择像<a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">飞鸟vpn</a>这样在远端落点部署了纯净无日志递归DNS与原生解锁链路的可靠节点服务；<strong>第三，警惕公共Wi-Fi环境下的门户认证（Captive Portal）劫持</strong>，在机场、酒店连接陌生热点弹出登录认证页时，可短暂切回系统直连完成网页认证后再开启Fake-IP全局保护，切勿在未加密DNS状态下传输敏感凭据。</p>
+<p>掌握了Fake-IP的域名映射奥秘后，下一步建议立即阅读下一篇<a href="./tun-mode-vs-system-proxy-guide.html">系统代理与TUN虚拟网卡深度对比</a>，彻底打通命令行终端、Git、Docker及桌面原生应用的全局透明接管闭环！</p>
+        </section>
+      <section><h2>建立一份可复查的DNS检查记录</h2><p>先记录当前解析链：应用使用系统解析、浏览器安全DNS，还是代理内核提供的解析服务。三条路径可能并存，因此修改网卡DNS不一定改变浏览器行为。检查时使用同一个公开域名，写下查询工具、代理状态与返回结果，并保留系统原设置。只有知道请求由谁处理，才谈得上验证修改是否生效。</p><p>Fake-IP提供的是地址映射机制，本身不代表查询一定加密，也不证明全部应用都经过隧道。部分应用会验证返回地址、使用局域网发现或自行连接固定IP，可能需要项目建议的排除规则。出现局域网打印或投屏异常时，先检查本地域名与网段，而不是将所有流量改成全局代理。</p><p>泄漏检查网站也有观察范围。它看到的是某次测试查询所使用的出口或解析服务，并不能证明全天所有请求路径相同。企业网络可能按政策使用内部解析器，强行替换会导致业务失效。判断是否符合隐私预期，需要结合自己的目标、运行配置与实际连接记录，不能只依据网站上的颜色标签。</p></section><p>选择服务前请阅读<a href="../recommend.html">机场选择与兼容性核对指南</a>。</p></article>
+
+      <nav class="prev-next-nav" aria-label="上下篇导航">
+        <a class="prev-next-card" href="./vless-xtls-reality-deep-analysis.html">
+          <span>← 上一篇</span>
+          <strong>Reality协议介绍：无需自备域名如何借用权威站点指纹消除TLS服务端特征</strong>
+        </a>
+        <a class="prev-next-card" href="./tun-mode-vs-system-proxy-guide.html">
+          <span>下一篇 →</span>
+          <strong>系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式</strong>
+        </a>
+      </nav>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:2.2rem;">
+        <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+        <a href="./index.html" class="btn btn-secondary btn-sm">返回分类页（全部资讯）</a>
+        <a href="./index.html?cat=%E7%BD%91%E7%BB%9C%E5%8A%A0%E9%80%9F%E7%9F%A5%E8%AF%86" class="btn btn-outline btn-sm">查看「网络加速知识」同分类文章</a>
+        <a href="../wiki/index.html" class="btn btn-outline btn-sm">进入机场百科中心</a>
+      </div>
+
+      <section aria-labelledby="related-heading" style="padding-top:1.25rem;border-top:1px solid var(--border-color);">
+        <div class="section-header" style="margin-bottom:1.25rem;">
+          <span class="eyebrow">延伸阅读</span>
+          <h2 id="related-heading" class="section-title" style="font-size:1.3rem;margin-bottom:0.25rem;">相关文章推荐</h2>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-meta"><span class="tag">网络加速知识</span></div>
+            <h3 class="card-title"><a href="./cross-border-packet-loss-science.html">网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑</a></h3>
+            <div class="card-footer">
+              <a href="./cross-border-packet-loss-science.html">阅读全文 →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-meta"><span class="tag">网络加速知识</span></div>
+            <h3 class="card-title"><a href="./lan-sharing-router-gateway-guide.html">局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速</a></h3>
+            <div class="card-footer">
+              <a href="./lan-sharing-router-gateway-guide.html">阅读全文 →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-meta"><span class="tag">机场推荐</span></div>
+            <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+            <div class="card-footer">
+              <a href="./airport-selection-architecture.html">阅读全文 →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-meta"><span class="tag">机场测评</span></div>
+            <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+            <div class="card-footer">
+              <a href="./long-term-airport-benchmark.html">阅读全文 →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-meta"><span class="tag">机场避坑</span></div>
+            <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+            <div class="card-footer">
+              <a href="./airport-pitfalls-overselling.html">阅读全文 →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <aside class="doc-sidebar" aria-label="文章目录与工具栏">
+      <div class="toc-box">
+        <div class="toc-title">本文目录</div>
+        <ul class="toc-list" data-auto-toc></ul>
+      </div>
+      <div class="toc-box">
+        <div class="toc-title">诊断与客户端工具箱</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.85rem;">结合实时HTTP/TLS探针与多平台代理内核手册，快速验证本文配置效果：</p>
+        <div style="display:flex;flex-direction:column;gap:0.55rem;">
+          <a href="../network-test.html" class="btn btn-secondary btn-sm">实时网络连通性检测</a>
+          <a href="../downloads/index.html" class="btn btn-secondary btn-sm">全平台客户端下载</a>
+          <a href="../faq.html" class="btn btn-outline btn-sm">常见排障问答检索</a>
+          <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">查看飞鸟vpn专线架构</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

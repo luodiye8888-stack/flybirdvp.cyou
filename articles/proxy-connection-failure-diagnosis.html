@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位 - 飞鸟vpn技术文库</title>
+  <meta name="description" content="面向全平台用户的代理连接异常系统化排障手册：深度剖析TLS握手超时、AEAD时间偏差、订阅更新报错与本地回环端口冲突的精准修复步骤。">
+  <meta name="keywords" content="网络连接异常排查,订阅更新失败,TLS握手超时,端口占用,系统代理异常">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/proxy-connection-failure-diagnosis.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位", "description": "面向全平台用户的代理连接异常系统化排障手册：深度剖析TLS握手超时、AEAD时间偏差、订阅更新报错与本地回环端口冲突的精准修复步骤。", "keywords": "网络连接异常排查,订阅更新失败,TLS握手超时,端口占用,系统代理异常", "articleSection": "网络连接异常排查", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://flybirdvp.cyou/articles/proxy-connection-failure-diagnosis.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn技术文库"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://flybirdvp.cyou/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://flybirdvp.cyou/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://flybirdvp.cyou/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位", "item": "https://flybirdvp.cyou/articles/proxy-connection-failure-diagnosis.html"}]}</script>
+  
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "执行 `netsh winsock reset` 重置网络栈会删除我保存的Wi-Fi密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会删除已保存的Wi-Fi密码或宽带账号，它仅将Windows底层受损的LSP套接字分层服务目录恢复为出厂纯净态，重启电脑后即可生效。"}}, {"@type": "Question", "name": "为什么手机热点共享给电脑时能连上，插公司网线就全部超时？", "acceptedAnswer": {"@type": "Answer", "text": "说明公司企业级硬件防火墙屏蔽了常见代理端口或执行了严格的白名单DPI审计；建议在客户端选用走标准HTTPS 443端口的Trojan或Reality专线节点穿透。"}}, {"@type": "Question", "name": "杀毒软件把代理内核二进制文件误报隔离了怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "部分国产安全卫士会对开源网络驱动组件产生误判拦截，建议在Windows安全中心将客户端安装目录添加至排除白名单后重新解压核心文件。"}}, {"@type": "Question", "name": "如何快速验证是不是本地运营商DNS坏了？", "acceptedAnswer": {"@type": "Answer", "text": "直接打开本站顶部的「网络连通性检测」工具点击开始测试，6秒内即可直观看到DoH加密解析与基础TCP栈的独立健康评分。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=网络连接异常排查">返回分类：网络连接异常排查</a></li>
+    </ul>
+    <h1 class="page-title">网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位</h1>
+    <div class="page-meta">
+      <span class="tag">网络连接异常排查</span>
+      <span>专题编号：#20</span>
+      <span>关联词：网络连接异常排查 · 订阅更新失败 · TLS握手超时 · 端口占用 · 系统代理异常</span>
+    </div>
+  </div>
+</section>
+
+<main id="main-content" class="container doc-layout">
+  <article class="prose"><div class="callout"><strong>阅读说明</strong><p>本文为技术方法讲解，文中案例、数值与配置用于说明思路，不是本站对飞鸟vpn或FlyV的实测报告。线路名称不能保证速度、稳定性或平台支持；配置字段需按当前内核文档核对。</p></div>
+    <div class="lead-intro">
+      <p>从加密通信报文的底层握手瞬间切入：当你点击代理客户端连接按钮或刷新订阅链接时，短短200毫秒内其实依次发生了本地回环套接字绑定、DNS域名解析、TCP三次握手、TLS 1.3证书链及SNI扩展校验、时间戳防重放核验等五道精密关卡。任何一环出现哪怕几十秒的时钟偏移或一个残留注册表端口冲突，最终在界面上都只会笼统地显示一句令人抓狂的「Timeout 超时」或「Network Error」。学会按报文生命周期拆解报错信号，十分钟的盲目重装就能缩短为三十秒的精准秒修。</p>
+    </div>
+
+    <section class="module-section" data-module="WHAT">
+  <h2 id="mod-1">体系化认知：订阅拉取失败、TLS握手超时与端口冲突系统化排查在现代代理链路中的角色定位</h2>
+  <p>在控制面层面，最典型的阻碍包括：客户端开启了指向死节点的系统代理导致更新订阅「自己套自己死循环」、运营商本地DNS将订阅域名劫持指向空地址、以及企业内网防泄密网关替换了HTTPS根证书导致SSL校验拒绝。</p><p>在数据面层面，三大隐形杀手分别是：**本地系统时间偏差超过60~90秒**（直接触发TLS证书有效期报错或VMess/Trojan重放保护丢包）、**本地监听端口冲突**（如7890/7897/10808被旧实例或第三方软件抢占）以及**浏览器扩展劫持了系统代理设置**。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>客户端报错关键词</th><th>故障所属层级</th><th>90%概率真实诱因</th><th>一步到位解决动作</th></tr></thead><tbody><tr><td>address already in use</td><td>本地套接字层</td><td>后台已有旧实例占用了7890/7897端口</td><td>任务管理器结束残留进程或修改监听端口号</td></tr>
+<tr><td>x509 / certificate invalid</td><td>TLS安全握手层</td><td>电脑时间不对 / 未过Wi-Fi门户认证 / 内网监控</td><td>校准系统时间，检查公共Wi-Fi网页登录状态</td></tr>
+<tr><td>dial tcp i/o timeout</td><td>网络传输可达层</td><td>订阅长期未更新入口已变更 / 防火墙拦截</td><td>关闭系统代理直连更新订阅，防火墙放行内核</td></tr>
+<tr><td>日志完全无请求滚屏</td><td>应用代理接管层</td><td>没开系统代理开关 / 被浏览器插件截胡</td><td>开启系统代理或TUN，将SwitchyOmega设为系统代理</td></tr></tbody></table></div><p>收藏保存这张报错速查对照表，今后遇到任何连接波动都能做到心中有数、从容拆解。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-2">实战代码拆解：面向生产环境的订阅拉取失败、TLS握手超时与端口冲突系统化排查配置实例</h2>
+  <p>下方汇总了Windows PowerShell与macOS/Linux终端在遇到疑难断网时最常用的四条黄金自检与网络栈重置命令：</p><pre><code># 1. [Windows PowerShell] 检查本地7897代理端口是否正常监听及被哪个进程占用
+netstat -ano | findstr :7897
+tasklist | findstr &lt;上方查出的PID数字&gt;
+
+# 2. [Windows 管理员CMD] 清理受损DNS缓存并重置WinSock套接字目录（修复诡异断网）
+ipconfig /flushdns
+netsh winsock reset
+
+# 3. [macOS / Linux 终端] 绕过浏览器插件干扰，直接测试本地7897代理通道是否畅通
+curl -I -x http://127.0.0.1:7897 https://www.google.com --connect-timeout 5
+
+# 4. [macOS 终端] 刷新系统mDNSResponder解析缓存
+sudo dscacheutil -flushcache &amp;&amp; sudo killall -HUP mDNSResponder</code></pre><p>尤其是第3条 `curl -x` 命令堪称试金石：如果终端 `curl` 返回 `HTTP/2 200` 而浏览器打不开网页，即可100%断定客户端与飞鸟vpn节点完全健康，问题纯粹出在你的浏览器插件或安全DNS设置上！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-3">常见反模式警示：为什么很多人的订阅拉取失败、TLS握手超时与端口冲突系统化排查越调越慢？</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>一台电脑同时开着两款代理软件甚至叠加游戏加速器</strong>：两个程序同时修改系统代理注册表或争抢虚拟网卡路由表，必然引发流量死循环，切换工具前请彻底退出托盘里的另一个代理进程。</li>
+<li><strong>密码重置或套餐更换UUID后忘记重新更新客户端订阅</strong>：在网站控制台执行过「重置订阅凭据」后，本地客户端缓存里的旧密码已失效，必须下拉更新一次订阅才能握手通过。</li>
+<li><strong>校园网或酒店Wi-Fi尚未完成网页实名登录就急着连代理</strong>：在未通过Captive Portal门户认证前，局域网网关会劫持所有外网包，务必先关掉代理完成Wi-Fi网页认证后再开启加速。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-4">一线诊断样本：跨运营商宽带下订阅拉取失败、TLS握手超时与端口冲突系统化排查前后指标实测还原</h2>
+  <p>一位同时安装过Ubuntu与Win11双系统的深度学习研究员反馈：每次从Linux重启进Windows后，打开客户端所有节点一律全部红字超时，过半小时有时候又莫名其妙自己好了。</p><p>引导其瞄了一眼右下角系统时钟立即破案：Linux把主板硬件BIOS时钟视作UTC时间，而Windows默认将其视作北京时间（UTC+8），导致刚进Windows时系统时间整整慢了8个小时，所有TLS证书签名与AEAD时间戳校验全部被远端专线服务器当做重放攻击拒绝！通过注册表开启Windows硬件UTC同步并点击立即校准时间后，全节点瞬间一片翠绿。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-5">技术链路追踪：从请求发起至加密回传看懂订阅拉取失败、TLS握手超时与端口冲突系统化排查</h2>
+  <p>客户端内置的「实时日志（Logs）」面板是最诚实的黑匣子：当日志打印 `bind: address already in use` 时，100%是本地端口冲突；当打印 `tls: failed to verify certificate` 或 `x509` 时，指向系统时间错误或中间人证书拦截；当日志完全空白没有任何请求进入时，则说明浏览器压根没有把流量发往客户端监听端口！</p><p>利用这套「看日志定层级 -> 查时间与端口 -> 测基础连通性」的工程排障流，无需具备高深编程基础也能像资深网络工程师一样直击病灶。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-6">为什么常规默认设置难以应对订阅拉取失败、TLS握手超时与端口冲突系统化排查？</h2>
+  <p>绝大多数用户在遇到断网或连不上节点时的第一本能反应是「反复狂点测速按钮」甚至直接卸载重装软件，结果非但没修好，反而因旧进程未退出加上新装软件默认端口改变，把Windows或macOS本地网络栈搅得更加混乱。</p><p>实际上，客户端故障严格分为「控制面异常（拉不下订阅配置）」与「数据面异常（下好了节点但握手不通或浏览器不走代理）」两大类，二者成因截然不同，必须分轨诊断。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">后续调优方向：将订阅拉取失败、TLS握手超时与端口冲突系统化排查融入长期稳定跨境工作流</h2>
+  <p>网络排障并非玄学，而是建立在对OSI网络模型各层职责清晰认知上的逻辑推理。建议你将本篇手册与站内的《全平台客户端指南》及《六维在线网络检测》联动收藏，构筑起无论身处家庭宽带、校园网还是差旅酒店都能随时自愈的个人跨境通信保障能力。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener">合作服务注册入口</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">技术复盘小结：把握订阅拉取失败、TLS握手超时与端口冲突系统化排查稳定性与速度平衡的核心逻辑</h2>
+  <p>纵观全文对订阅拉取失败、TLS握手超时与端口冲突系统化排查的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>严格区分「订阅拉取控制面」与「节点转发数据面」，切忌开着失效代理去更新订阅；</li>
+<li>将「核对系统时间误差」「排查端口冲突」「用 `curl -x` 隔离浏览器干扰」列为排障前三板斧；</li>
+<li>养成看客户端实时日志关键词定位层级的工程习惯，告别盲目重装。</li></ul><p>将上述原则与 <a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    <div style="margin-top:2rem;">
+  <h3>延伸技术问答补充</h3>
+  <div class="faq-list"><div class="faq-item"><button class="faq-question" type="button">执行 `netsh winsock reset` 重置网络栈会删除我保存的Wi-Fi密码吗？</button><div class="faq-answer"><p>不会删除已保存的Wi-Fi密码或宽带账号，它仅将Windows底层受损的LSP套接字分层服务目录恢复为出厂纯净态，重启电脑后即可生效。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">为什么手机热点共享给电脑时能连上，插公司网线就全部超时？</button><div class="faq-answer"><p>说明公司企业级硬件防火墙屏蔽了常见代理端口或执行了严格的白名单DPI审计；建议在客户端选用走标准HTTPS 443端口的Trojan或Reality专线节点穿透。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">杀毒软件把代理内核二进制文件误报隔离了怎么办？</button><div class="faq-answer"><p>部分国产安全卫士会对开源网络驱动组件产生误判拦截，建议在Windows安全中心将客户端安装目录添加至排除白名单后重新解压核心文件。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">如何快速验证是不是本地运营商DNS坏了？</button><div class="faq-answer"><p>直接打开本站顶部的「网络连通性检测」工具点击开始测试，6秒内即可直观看到DoH加密解析与基础TCP栈的独立健康评分。</p></div></div></div>
+</div>
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/clash.html">Clash规则分流核心教程</a>、<a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 与 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=网络连接异常排查" class="btn btn-outline btn-sm">返回「网络连接异常排查」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./cross-border-packet-loss-science.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑</strong>
+      </a>
+      <a href="./modern-proxy-protocols-overview.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>代理协议介绍全景图：从Shadowsocks、VMess到Trojan与VLESS的演进脉络</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h3>
+          <div class="card-footer"><a href="./airport-selection-architecture.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h3>
+          <div class="card-footer"><a href="./long-term-airport-benchmark.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h3>
+          <div class="card-footer"><a href="./airport-pitfalls-overselling.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./backbone-stability-engineering.html">机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制</a></h3>
+          <div class="card-footer"><a href="./backbone-stability-engineering.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./high-speed-4k-bandwidth-guide.html">高速机场推荐与大带宽调优：跑满千兆宽带所需的TCP窗口与协议栈参数</a></h3>
+          <div class="card-footer"><a href="./high-speed-4k-bandwidth-guide.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary btn-sm" style="width:100%;">前往合作服务注册入口</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

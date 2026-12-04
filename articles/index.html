@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推荐资讯中心 - 30篇跨境专线原理、Clash/Sing-box配置与AI流媒体解锁深度技术专刊 | 飞鸟vpn</title>
+  <meta name="description" content="飞鸟网络技术文库资讯与专栏总目录：完整收录30篇原创深度文章，详解机场链路甄别、IPLC/IEPL/CN2线路对比、Mihomo YAML与Sing-box JSON工程配置、DNS防污染及ChatGPT/Netflix解锁实战。">
+  <meta name="keywords" content="跨境网络技术专栏,机场推荐指南,Clash配置文章,Sing-box实战,IPLC专线解析,ChatGPT访问配置,Netflix解锁教程">
+  <link rel="canonical" href="https://flybirdvp.cyou/articles/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟网络技术文库">
+  <meta property="og:title" content="推荐资讯中心 - 30篇跨境专线原理、Clash/Sing-box配置与AI流媒体解锁深度技术专刊 | 飞鸟vpn">
+  <meta property="og:description" content="飞鸟网络技术文库资讯与专栏总目录：完整收录30篇原创深度文章，详解机场链路甄别、IPLC/IEPL/CN2线路对比、Mihomo YAML与Sing-box JSON工程配置、DNS防污染及ChatGPT/Netflix解锁实战。">
+  <meta property="og:url" content="https://flybirdvp.cyou/articles/index.html">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png?v=20261204-blue-logo">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "飞鸟vpn 推荐资讯与跨境网络工程技术专栏", "url": "https://flybirdvp.cyou/articles/index.html", "description": "汇集30篇原创深度跨境网络技术文章，涵盖BGP/IPLC/IEPL专线测评方法论、Clash Meta与Sing-box规则架构、Trojan与Reality协议原理及ChatGPT/Netflix分流指南。", "hasPart": [{"@type": "TechArticle", "headline": "机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点", "url": "https://flybirdvp.cyou/articles/airport-selection-architecture.html", "articleSection": "机场推荐"}, {"@type": "TechArticle", "headline": "机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点", "url": "https://flybirdvp.cyou/articles/long-term-airport-benchmark.html", "articleSection": "机场测评"}, {"@type": "TechArticle", "headline": "机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号", "url": "https://flybirdvp.cyou/articles/airport-pitfalls-overselling.html", "articleSection": "机场避坑"}, {"@type": "TechArticle", "headline": "机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制", "url": "https://flybirdvp.cyou/articles/backbone-stability-engineering.html", "articleSection": "机场稳定性"}, {"@type": "TechArticle", "headline": "高速机场推荐与大带宽调优：跑满千兆宽带所需的TCP窗口与协议栈参数", "url": "https://flybirdvp.cyou/articles/high-speed-4k-bandwidth-guide.html", "articleSection": "高速机场推荐"}, {"@type": "TechArticle", "headline": "Clash配置教程进阶：从零编写高可维护性的YAML分流规则与策略组架构", "url": "https://flybirdvp.cyou/articles/clash-yaml-rule-architecture.html", "articleSection": "Clash配置教程"}, {"@type": "TechArticle", "headline": "Clash Meta教程全解：Mihomo内核专属嗅探、Geosite精简与并发DNS调优实战", "url": "https://flybirdvp.cyou/articles/clash-meta-mihomo-kernel-guide.html", "articleSection": "Clash Meta教程"}, {"@type": "TechArticle", "headline": "Shadowrocket使用教程：iOS端规则分流、本地DNS映射与按需连接自动化配置", "url": "https://flybirdvp.cyou/articles/shadowrocket-module-rewrite-guide.html", "articleSection": "Shadowrocket使用教程"}, {"@type": "TechArticle", "headline": "V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎", "url": "https://flybirdvp.cyou/articles/v2ray-core-routing-deep-dive.html", "articleSection": "V2ray教程"}, {"@type": "TechArticle", "headline": "Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流", "url": "https://flybirdvp.cyou/articles/sing-box-unified-profile-guide.html", "articleSection": "Sing-box教程"}, {"@type": "TechArticle", "headline": "节点选择指南：低延迟与高带宽不可兼得时，不同业务场景该如何精准选点", "url": "https://flybirdvp.cyou/articles/node-latency-vs-bandwidth-choice.html", "articleSection": "节点选择指南"}, {"@type": "TechArticle", "headline": "IPLC线路介绍：内网专线物理隔离如何绕过公网拥堵实现恒定低延迟传输", "url": "https://flybirdvp.cyou/articles/iplc-private-line-principles.html", "articleSection": "IPLC线路介绍"}, {"@type": "TechArticle", "headline": "IEPL线路介绍：以太网专线二层转发机制及其在企业级高频交互中的核心优势", "url": "https://flybirdvp.cyou/articles/iepl-ethernet-line-advantages.html", "articleSection": "IEPL线路介绍"}, {"@type": "TechArticle", "headline": "CN2线路介绍与路由追踪：手把手教你通过Traceroute跳数识别真假CN2 GIA", "url": "https://flybirdvp.cyou/articles/cn2-gia-gt-routing-comparison.html", "articleSection": "CN2线路介绍"}, {"@type": "TechArticle", "headline": "Netflix解锁技术内幕：原生IP、DNS动态分流与非自制剧区域限制破除方案", "url": "https://flybirdvp.cyou/articles/netflix-native-dns-unlock.html", "articleSection": "Netflix解锁"}, {"@type": "TechArticle", "headline": "Disney+解锁全攻略：解决错误代码与区域跳区的节点纯净度及分流策略调优", "url": "https://flybirdvp.cyou/articles/disney-plus-region-troubleshooting.html", "articleSection": "Disney+解锁"}, {"@type": "TechArticle", "headline": "ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构", "url": "https://flybirdvp.cyou/articles/chatgpt-api-web-access-guide.html", "articleSection": "ChatGPT访问指南"}, {"@type": "TechArticle", "headline": "AI工具网络优化：Claude、Cursor与云端大模型IDE低延迟长连接配置实践", "url": "https://flybirdvp.cyou/articles/ai-workflow-proxy-optimization.html", "articleSection": "AI工具网络优化"}, {"@type": "TechArticle", "headline": "网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑", "url": "https://flybirdvp.cyou/articles/cross-border-packet-loss-science.html", "articleSection": "网络加速知识"}, {"@type": "TechArticle", "headline": "网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位", "url": "https://flybirdvp.cyou/articles/proxy-connection-failure-diagnosis.html", "articleSection": "网络连接异常排查"}, {"@type": "TechArticle", "headline": "代理协议介绍全景图：从Shadowsocks、VMess到Trojan与VLESS的演进脉络", "url": "https://flybirdvp.cyou/articles/modern-proxy-protocols-overview.html", "articleSection": "代理协议介绍"}, {"@type": "TechArticle", "headline": "Trojan协议介绍：为什么将代理流量伪装成标准HTTPS服务能兼顾低开销与高隐蔽", "url": "https://flybirdvp.cyou/articles/trojan-tls-camouflage-mechanics.html", "articleSection": "Trojan协议介绍"}, {"@type": "TechArticle", "headline": "Vmess协议介绍：AEAD认证加密机制、系统时间同步要求与WebSocket传输组合解析", "url": "https://flybirdvp.cyou/articles/vmess-aead-timestamp-mechanism.html", "articleSection": "Vmess协议介绍"}, {"@type": "TechArticle", "headline": "Reality协议介绍：无需自备域名如何借用权威站点指纹消除TLS服务端特征", "url": "https://flybirdvp.cyou/articles/vless-xtls-reality-deep-analysis.html", "articleSection": "Reality协议介绍"}, {"@type": "TechArticle", "headline": "DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异", "url": "https://flybirdvp.cyou/articles/dns-leak-fakeip-redirhost-guide.html", "articleSection": "网络加速知识"}, {"@type": "TechArticle", "headline": "系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式", "url": "https://flybirdvp.cyou/articles/tun-mode-vs-system-proxy-guide.html", "articleSection": "Clash配置教程"}, {"@type": "TechArticle", "headline": "高可用策略组配置实战：利用URL-Test与Fallback打造永不断联的自动容灾节点池", "url": "https://flybirdvp.cyou/articles/multi-region-node-failover-setup.html", "articleSection": "机场稳定性"}, {"@type": "TechArticle", "headline": "局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速", "url": "https://flybirdvp.cyou/articles/lan-sharing-router-gateway-guide.html", "articleSection": "网络加速知识"}, {"@type": "TechArticle", "headline": "跨洋流媒体秒开调优：解决YouTube 8K与流媒体高码率缓冲卡顿的链路与MTU设置", "url": "https://flybirdvp.cyou/articles/streaming-4k-buffering-optimization.html", "articleSection": "高速机场推荐"}, {"@type": "TechArticle", "headline": "机场订阅安全与防劫持规范：保护订阅Token、审计远程规则集与多设备配额管理", "url": "https://flybirdvp.cyou/articles/subscription-security-opsec-guide.html", "articleSection": "机场避坑"}]}</script>
+<meta name="theme-color" content="#7028df">
+<meta property="og:image" content="https://flybirdvp.cyou/assets/img/social.svg">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟网络技术文库 · 跨境加速与代理协议知识中心</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../recommend.html">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li>推荐资讯与技术专刊</li>
+    </ol>
+    <h1 class="page-title">跨境加速工程与代理协议深度专栏（全 30 篇技术归档）</h1>
+    <div class="page-meta">
+      <span>覆盖机场底层选型、IPLC/IEPL专线剖析、Clash/Sing-box配置实战、流媒体与AI风控调优</span>
+      <span>支持按专题分类筛选与全文实时检索</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:0.8rem;">
+      <div class="faq-search-wrap" style="margin-bottom:0;flex:1;min-width:280px;">
+        <input type="search" class="search-input" data-article-search placeholder="输入技术关键词检索文章（如：IPLC / Mihomo / Reality / Fake-IP / ChatGPT / Netflix / MTU）..." aria-label="检索专栏文章">
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <a href="../wiki/index.html" class="btn btn-secondary btn-sm">机场百科词典</a>
+        <a href="../network-test.html" class="btn btn-outline btn-sm">在线网络诊断</a>
+      </div>
+    </div>
+
+    <div class="filter-pills" role="navigation" aria-label="文章分类筛选">
+        <button type="button" class="filter-btn active" data-cat-filter="all">全部专栏 (30)</button>
+        <button type="button" class="filter-btn" data-cat-filter="机场推荐">机场推荐 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="机场测评">机场测评 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="机场避坑">机场避坑 (2)</button>
+        <button type="button" class="filter-btn" data-cat-filter="机场稳定性">机场稳定性 (2)</button>
+        <button type="button" class="filter-btn" data-cat-filter="高速机场推荐">高速机场推荐 (2)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Clash配置教程">Clash配置教程 (2)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Clash Meta教程">Clash Meta教程 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Shadowrocket使用教程">Shadowrocket使用教程 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="V2ray教程">V2ray教程 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Sing-box教程">Sing-box教程 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="节点选择指南">节点选择指南 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="IPLC线路介绍">IPLC线路介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="IEPL线路介绍">IEPL线路介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="CN2线路介绍">CN2线路介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Netflix解锁">Netflix解锁 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Disney+解锁">Disney+解锁 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="ChatGPT访问指南">ChatGPT访问指南 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="AI工具网络优化">AI工具网络优化 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="网络加速知识">网络加速知识 (3)</button>
+        <button type="button" class="filter-btn" data-cat-filter="网络连接异常排查">网络连接异常排查 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="代理协议介绍">代理协议介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Trojan协议介绍">Trojan协议介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Vmess协议介绍">Vmess协议介绍 (1)</button>
+        <button type="button" class="filter-btn" data-cat-filter="Reality协议介绍">Reality协议介绍 (1)</button>
+    </div>
+
+    <div class="grid-3">
+      <article class="card" data-article-cat="机场推荐">
+        <div class="card-meta">
+          <span class="tag">机场推荐</span>
+          <span>专刊 #01</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./airport-selection-architecture.html">机场推荐与底层链路甄别：从入口BGP到过境专线看懂高品质节点</a></h2>
+        <p class="card-body">从境内多线BGP自治域接入、深港/沪日点对点过境专线到海外原生ASN出口，系统拆解高品质机场的三段式物理拓扑与可验证鉴别指标。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">机场推荐 · 高品质机场 · BGP入口</span>
+          <a href="./airport-selection-architecture.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="机场测评">
+        <div class="card-meta">
+          <span class="tag">机场测评</span>
+          <span>专刊 #02</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./long-term-airport-benchmark.html">机场测评方法论：如何用多线程吞吐、抖动率与晚高峰丢包科学评估节点</a></h2>
+        <p class="card-body">摒弃单一瞬时峰值跑分误区，建立涵盖晚高峰多线程吞吐、RTT标准差抖动率、TCP重传比例与长连接可用性的科学测评体系。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">机场测评 · 晚高峰测速 · 网络抖动</span>
+          <a href="./long-term-airport-benchmark.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="机场避坑">
+        <div class="card-meta">
+          <span class="tag">机场避坑</span>
+          <span>专刊 #03</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./airport-pitfalls-overselling.html">机场避坑深度拆解：识别超售带宽、虚假倍率与跑路前兆的七个技术信号</a></h2>
+        <p class="card-body">深度剖析廉价超售机场常见的端口共享限速、虚假专线包装、隐性倍率陷阱及服务异常前兆，提供七项工程级防踩坑核验清单。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">机场避坑 · 带宽超售 · 流量倍率</span>
+          <a href="./airport-pitfalls-overselling.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="机场稳定性">
+        <div class="card-meta">
+          <span class="tag">机场稳定性</span>
+          <span>专刊 #04</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./backbone-stability-engineering.html">机场稳定性从何而来：解析多入口负载均衡、故障自动切换与SLA保障机制</a></h2>
+        <p class="card-body">详解企业级跨境网络如何利用多地域BGP入口冗余、DNS健康探测自动漂移与客户端Fallback策略组实现全年无感容灾切换。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">机场稳定性 · 负载均衡 · 入口容灾</span>
+          <a href="./backbone-stability-engineering.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="高速机场推荐">
+        <div class="card-meta">
+          <span class="tag">高速机场推荐</span>
+          <span>专刊 #05</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./high-speed-4k-bandwidth-guide.html">高速机场推荐与大带宽调优：跑满千兆宽带所需的TCP窗口与协议栈参数</a></h2>
+        <p class="card-body">针对本地千兆光纤跑不满跨境速率的痛点，从BBR拥塞控制、TCP接收窗口缩放、MTU分片阈值与多线程并发角度给出全套调优参数。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">高速机场推荐 · 千兆宽带加速 · TCP拥塞控制</span>
+          <a href="./high-speed-4k-bandwidth-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Clash配置教程">
+        <div class="card-meta">
+          <span class="tag">Clash配置教程</span>
+          <span>专刊 #06</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./clash-yaml-rule-architecture.html">Clash配置教程进阶：从零编写高可维护性的YAML分流规则与策略组架构</a></h2>
+        <p class="card-body">手把手演示如何从零组织清晰、零冲突的Clash YAML配置文件，涵盖锚点模板复用、Rule-Set按需懒加载与最短短路匹配原则。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Clash配置教程 · YAML语法 · 策略组设计</span>
+          <a href="./clash-yaml-rule-architecture.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Clash Meta教程">
+        <div class="card-meta">
+          <span class="tag">Clash Meta教程</span>
+          <span>专刊 #07</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./clash-meta-mihomo-kernel-guide.html">Clash Meta教程全解：Mihomo内核专属嗅探、Geosite精简与并发DNS调优实战</a></h2>
+        <p class="card-body">围绕开源Mihomo内核独有特性，深入讲解TLS SNI域名嗅探、精简版GeoSite数据库裁剪以及并发DoH上游防泄漏调优实战。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Clash Meta教程 · Mihomo内核 · 域名嗅探</span>
+          <a href="./clash-meta-mihomo-kernel-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Shadowrocket使用教程">
+        <div class="card-meta">
+          <span class="tag">Shadowrocket使用教程</span>
+          <span>专刊 #08</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./shadowrocket-module-rewrite-guide.html">Shadowrocket使用教程：iOS端规则分流、本地DNS映射与按需连接自动化配置</a></h2>
+        <p class="card-body">结合iOS NetworkExtension严格内存上限，详解小火箭精简规则集挂载、本地DNS静态映射以及Wi-Fi与蜂窝网络按需自动重连机制。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Shadowrocket使用教程 · 小火箭分流 · 按需连接</span>
+          <a href="./shadowrocket-module-rewrite-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="V2ray教程">
+        <div class="card-meta">
+          <span class="tag">V2ray教程</span>
+          <span>专刊 #09</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./v2ray-core-routing-deep-dive.html">V2ray教程核心篇：深入理解Inbound、Outbound与Routing三级路由匹配引擎</a></h2>
+        <p class="card-body">穿透图形界面表象，剖析V2ray与Xray核心中Inbound入站、Routing多维匹配器与Outbound出站连接器的数据流转优先级。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">V2ray教程 · V2ray路由机制 · 入站出站</span>
+          <a href="./v2ray-core-routing-deep-dive.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Sing-box教程">
+        <div class="card-meta">
+          <span class="tag">Sing-box教程</span>
+          <span>专刊 #10</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./sing-box-unified-profile-guide.html">Sing-box教程实战：使用结构化JSON构建跨平台TUN透明代理与无泄漏DNS工作流</a></h2>
+        <p class="card-body">基于Sing-box结构化JSON语法与SRS编译态二进制规则集，构建一套通用于桌面端与移动端的TUN透明接管及独立DNS防污染工作流。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Sing-box教程 · JSON配置 · TUN透明代理</span>
+          <a href="./sing-box-unified-profile-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="节点选择指南">
+        <div class="card-meta">
+          <span class="tag">节点选择指南</span>
+          <span>专刊 #11</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./node-latency-vs-bandwidth-choice.html">节点选择指南：低延迟与高带宽不可兼得时，不同业务场景该如何精准选点</a></h2>
+        <p class="card-body">量化对比物理往返延迟（RTT）与单流吞吐带宽的权衡关系，针对SSH终端交互、AI实时推理与8K超清点播给出精准区域选点策略。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">节点选择指南 · 低延迟节点 · 高带宽节点</span>
+          <a href="./node-latency-vs-bandwidth-choice.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="IPLC线路介绍">
+        <div class="card-meta">
+          <span class="tag">IPLC线路介绍</span>
+          <span>专刊 #12</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./iplc-private-line-principles.html">IPLC线路介绍：内网专线物理隔离如何绕过公网拥堵实现恒定低延迟传输</a></h2>
+        <p class="card-body">从海底与陆地物理光缆租赁机制出发，解析IPLC内网专线如何彻底绕过公网国际出口拥塞节点，在晚高峰依然维持恒定毫秒级延迟。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">IPLC线路介绍 · 国际私有专线 · 物理内网传输</span>
+          <a href="./iplc-private-line-principles.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="IEPL线路介绍">
+        <div class="card-meta">
+          <span class="tag">IEPL线路介绍</span>
+          <span>专刊 #13</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./iepl-ethernet-line-advantages.html">IEPL线路介绍：以太网专线二层转发机制及其在企业级高频交互中的核心优势</a></h2>
+        <p class="card-body">对比OSI二层以太网帧透传与三层IP路由拆包的转发损耗差异，阐明IEPL专线在金融行情订阅、远程桌面及竞技联机中的低抖动优势。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">IEPL线路介绍 · 以太网专线 · 二层转发</span>
+          <a href="./iepl-ethernet-line-advantages.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="CN2线路介绍">
+        <div class="card-meta">
+          <span class="tag">CN2线路介绍</span>
+          <span>专刊 #14</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./cn2-gia-gt-routing-comparison.html">CN2线路介绍与路由追踪：手把手教你通过Traceroute跳数识别真假CN2 GIA</a></h2>
+        <p class="card-body">图文并茂演示MTR与Traceroute路由跳数判读方法，通过识别59.43高速骨干节点与去回程对称性快速分辨真假CN2 GIA精品网。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">CN2线路介绍 · CN2 GIA · 59.43路由</span>
+          <a href="./cn2-gia-gt-routing-comparison.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Netflix解锁">
+        <div class="card-meta">
+          <span class="tag">Netflix解锁</span>
+          <span>专刊 #15</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./netflix-native-dns-unlock.html">Netflix解锁技术内幕：原生IP、DNS动态分流与非自制剧区域限制破除方案</a></h2>
+        <p class="card-body">揭秘流媒体平台如何利用ASN信誉库与WebRTC检测封锁机房代理IP，并给出原生ISP节点分流及内嵌动态DNS解锁的无感修复方案。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Netflix解锁 · 奈飞非自制剧 · 原生IP检测</span>
+          <a href="./netflix-native-dns-unlock.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Disney+解锁">
+        <div class="card-meta">
+          <span class="tag">Disney+解锁</span>
+          <span>专刊 #16</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./disney-plus-region-troubleshooting.html">Disney+解锁全攻略：解决错误代码与区域跳区的节点纯净度及分流策略调优</a></h2>
+        <p class="card-body">系统排查Disney+常见的错误代码、启动白屏及账户跨区风控成因，通过收敛相关CDN鉴权域名与锁定高纯净度出口实现超清秒开。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Disney+解锁 · 流媒体区域限制 · 纯净住宅IP</span>
+          <a href="./disney-plus-region-troubleshooting.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="ChatGPT访问指南">
+        <div class="card-meta">
+          <span class="tag">ChatGPT访问指南</span>
+          <span>专刊 #17</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./chatgpt-api-web-access-guide.html">ChatGPT访问指南：规避账号风控、403拦截与流式输出中断的专属分流架构</a></h2>
+        <p class="card-body">剖析OpenAI与主流大模型平台对数据中心IP段及会话跳变的风控逻辑，指导搭建独立静态AI策略组以彻底终结403拦截与输出中断。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">ChatGPT访问指南 · OpenAI风控规避 · 干净IP节点</span>
+          <a href="./chatgpt-api-web-access-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="AI工具网络优化">
+        <div class="card-meta">
+          <span class="tag">AI工具网络优化</span>
+          <span>专刊 #18</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./ai-workflow-proxy-optimization.html">AI工具网络优化：Claude、Cursor与云端大模型IDE低延迟长连接配置实践</a></h2>
+        <p class="card-body">面向Cursor、Claude Code及云端AI编程工作流，解决HTTP/2长连接断流、终端环境变量失效与gRPC/SSE流式响应卡顿等工程难题。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">AI工具网络优化 · Cursor代理配置 · 大模型长连接</span>
+          <a href="./ai-workflow-proxy-optimization.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="网络加速知识">
+        <div class="card-meta">
+          <span class="tag">网络加速知识</span>
+          <span>专刊 #19</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./cross-border-packet-loss-science.html">网络加速知识科普：国际出口拥塞、QoS限速与加密隧道中继提速的底层逻辑</a></h2>
+        <p class="card-body">从TCP慢启动算法与海缆出口队列丢包数学模型切入，解释为何10%的公网丢包会让千兆宽带骤降至几兆，以及专线中继提速的本质原理。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">网络加速知识 · 国际出口拥堵 · QoS流控</span>
+          <a href="./cross-border-packet-loss-science.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="网络连接异常排查">
+        <div class="card-meta">
+          <span class="tag">网络连接异常排查</span>
+          <span>专刊 #20</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./proxy-connection-failure-diagnosis.html">网络连接异常排查手册：订阅拉取失败、TLS握手超时与本地端口冲突系统化定位</a></h2>
+        <p class="card-body">汇总一线排障高频案例，按系统NTP时钟同步、本地7890端口抢占、系统代理残留与TLS证书握手的标准顺序快速恢复跨境连接。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">网络连接异常排查 · 订阅更新失败 · TLS握手超时</span>
+          <a href="./proxy-connection-failure-diagnosis.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="代理协议介绍">
+        <div class="card-meta">
+          <span class="tag">代理协议介绍</span>
+          <span>专刊 #21</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./modern-proxy-protocols-overview.html">代理协议介绍全景图：从Shadowsocks、VMess到Trojan与VLESS的演进脉络</a></h2>
+        <p class="card-body">梳理从早期Shadowsocks流加密、VMess动态认证，到现代Trojan HTTPS伪装、VLESS-Reality与Hysteria2的技术演进图谱。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">代理协议介绍 · 加密传输协议 · 流量伪装技术</span>
+          <a href="./modern-proxy-protocols-overview.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Trojan协议介绍">
+        <div class="card-meta">
+          <span class="tag">Trojan协议介绍</span>
+          <span>专刊 #22</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./trojan-tls-camouflage-mechanics.html">Trojan协议介绍：为什么将代理流量伪装成标准HTTPS服务能兼顾低开销与高隐蔽</a></h2>
+        <p class="card-body">深入解析Trojan协议如何舍弃私有握手特征，将加密载荷无缝承载于标准TLS 1.3通道之上，兼顾极低CPU开销与高强度防主动探测能力。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Trojan协议介绍 · HTTPS伪装 · TLS隧道</span>
+          <a href="./trojan-tls-camouflage-mechanics.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Vmess协议介绍">
+        <div class="card-meta">
+          <span class="tag">Vmess协议介绍</span>
+          <span>专刊 #23</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./vmess-aead-timestamp-mechanism.html">Vmess协议介绍：AEAD认证加密机制、系统时间同步要求与WebSocket传输组合解析</a></h2>
+        <p class="card-body">拆解VMess协议AEAD认证头部生成机制、90秒UTC时钟窗口强制要求，以及配合WebSocket与CDN反向代理穿透严苛网络的配置要点。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Vmess协议介绍 · AEAD加密 · 系统时间校准</span>
+          <a href="./vmess-aead-timestamp-mechanism.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Reality协议介绍">
+        <div class="card-meta">
+          <span class="tag">Reality协议介绍</span>
+          <span>专刊 #24</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./vless-xtls-reality-deep-analysis.html">Reality协议介绍：无需自备域名如何借用权威站点指纹消除TLS服务端特征</a></h2>
+        <p class="card-body">详解VLESS-Reality无需自购域名与配置证书即可消除TLS服务端指纹的密码学机制，探讨uTLS浏览器指纹模拟在复杂网络下的实战表现。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Reality协议介绍 · VLESS-Reality · uTLS指纹伪装</span>
+          <a href="./vless-xtls-reality-deep-analysis.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="网络加速知识">
+        <div class="card-meta">
+          <span class="tag">网络加速知识</span>
+          <span>专刊 #25</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./dns-leak-fakeip-redirhost-guide.html">DNS污染原理与防泄漏指南：深入对比Fake-IP与Redir-Host模式的真实性能差异</a></h2>
+        <p class="card-body">通过报文交互时序对比Fake-IP虚拟地址秒回机制与Redir-Host远端解析等待差异，附带完整的fake-ip-filter企业内网豁免清单。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">DNS防泄漏 · Fake-IP原理 · Redir-Host对比</span>
+          <a href="./dns-leak-fakeip-redirhost-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="Clash配置教程">
+        <div class="card-meta">
+          <span class="tag">Clash配置教程</span>
+          <span>专刊 #26</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./tun-mode-vs-system-proxy-guide.html">系统代理与TUN虚拟网卡深度对比：为什么命令行终端与UWP应用必须启用TUN模式</a></h2>
+        <p class="card-body">阐明操作系统应用层HTTP代理与网络层L3虚拟网卡（Wintun/utun）的底层边界，解释为何Git终端、Docker与UWP应用必须依赖TUN接管。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">TUN虚拟网卡 · 系统代理区别 · 终端命令行代理</span>
+          <a href="./tun-mode-vs-system-proxy-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="机场稳定性">
+        <div class="card-meta">
+          <span class="tag">机场稳定性</span>
+          <span>专刊 #27</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./multi-region-node-failover-setup.html">高可用策略组配置实战：利用URL-Test与Fallback打造永不断联的自动容灾节点池</a></h2>
+        <p class="card-body">实战编写Mihomo与Sing-box高可用策略组，合理设定URL-Test测速间隔、容差阈值与Fallback健康检查端点以消除频繁抖动切线。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">Fallback自动容灾 · URL-Test测速 · 高可用策略组</span>
+          <a href="./multi-region-node-failover-setup.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="网络加速知识">
+        <div class="card-meta">
+          <span class="tag">网络加速知识</span>
+          <span>专刊 #28</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./lan-sharing-router-gateway-guide.html">局域网共享代理指南：用桌面端Clash或旁路由为电视盒子与游戏主机提供透明加速</a></h2>
+        <p class="card-body">无需刷写复杂软路由固件，利用主力电脑Allow-LAN局域网共享或轻量旁路由网关，在五分钟内为PS5、Switch与Apple TV提供透明专线加速。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">局域网共享代理 · Allow-LAN配置 · 游戏主机加速</span>
+          <a href="./lan-sharing-router-gateway-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="高速机场推荐">
+        <div class="card-meta">
+          <span class="tag">高速机场推荐</span>
+          <span>专刊 #29</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./streaming-4k-buffering-optimization.html">跨洋流媒体秒开调优：解决YouTube 8K与流媒体高码率缓冲卡顿的链路与MTU设置</a></h2>
+        <p class="card-body">定位跨洋高码率视频拖动卡顿的隐形元凶：详解加密隧道叠加上层协议导致的MTU分片黑洞计算方法，以及浏览器QUIC开关调优实测。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">YouTube8K秒开 · MTU分片调优 · QUIC协议开关</span>
+          <a href="./streaming-4k-buffering-optimization.html">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="card" data-article-cat="机场避坑">
+        <div class="card-meta">
+          <span class="tag">机场避坑</span>
+          <span>专刊 #30</span>
+        </div>
+        <h2 class="card-title" style="font-size:1.08rem;"><a href="./subscription-security-opsec-guide.html">机场订阅安全与防劫持规范：保护订阅Token、审计远程规则集与多设备配额管理</a></h2>
+        <p class="card-body">建立严谨的个人订阅安全防护基线：涵盖保护专属Token免受第三方转换站截留、定期审计远程Rule-Set规则集与多终端配额合规管理。</p>
+        <div class="card-footer">
+          <span style="color:var(--text-muted);font-size:0.78rem;">订阅链接安全 · 防Token泄露 · 规则集安全审计</span>
+          <a href="./subscription-security-opsec-guide.html">阅读全文 →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow sponsored noopener" class="btn btn-outline btn-sm">访问合作服务注册入口</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-note">合作说明：本站部分推荐链接含推广佣金。教程与软件项目独立于合作服务；可用平台、价格及支持方式以服务方公布的信息为准。</p><div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>
